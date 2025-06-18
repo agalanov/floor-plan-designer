@@ -1,60 +1,42 @@
-import React, { ReactElement, useState } from 'react';
-import { FloorPlanProvider } from '../context/FloorPlanContext';
-import Canvas from './Canvas';
-import Toolbar from './Toolbar';
-import SvgCanvas from './SvgCanvas';
-import { FloorElement } from '../types/ElementTypes';
-import { elementFabric } from './Element';
-import FabricCanvas from './FabricCanvas';
+import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import useDimensions from 'react-use-dimensions';
+import Layout from './Layout';
 
+// Импорт типов и actions
+import type { RootState } from '../reducers';
+import * as projectActions from '../actions/ProjectActions';
+import * as viewer2dActions from '../actions/Viewer2dActions';
+import * as editingActions from '../actions/EditingActions';
 
 const App: React.FC = () => {
-  const [svgState, setSvgState] = useState<string>('');
+  const dispatch = useDispatch();
 
-  const handleSvgChange = (newElements: FloorElement[]) => {
+  // Получение состояния
+  const state = useSelector((state: RootState) => state);
 
-    let svgElements = floorElementsToSVG(newElements);
-    console.log('handle Svg Change', { svgElements });
-    setSvgState(svgElements);
-  };
+  // Используем хук для измерения размеров контейнера
+  const [ref, { width: containerWidth, height: containerHeight }] = useDimensions();
+
+  // Можно создать мемоизированные объекты actions, если нужно
+  const boundActions = React.useMemo(() => {
+    return {
+      projectActions: projectActions,
+      viewer2dActions: viewer2dActions,
+      editingActions: editingActions,
+    };
+  }, []);
 
   return (
-    <FloorPlanProvider>
-      <Toolbar />
-{/*       <Canvas /> */}
-      <div>
-        <h3>SVG Canvas:</h3>
-        <SvgCanvas onChange={handleSvgChange} />
-      </div>
-{/*       <div>
-        <h3>Fabric.js Canvas:</h3>
-        <FabricCanvas svgContext={svgState} />
-      </div> */}
-
-      <a
-        className="App-link"
-        href="https://reactjs.org"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Learn React
-      </a>
-    </FloorPlanProvider>
-
+    <div ref={ref} style={{ width: '100%', height: '100%' }}>
+      <Layout
+        width={containerWidth}
+        height={containerHeight}
+        {...boundActions}
+        state={state}
+      />
+    </div>
   );
 };
 
 export default App;
-
-
-function floorElementsToSVG(elements: FloorElement[]) {
-  const svgElements = elements.map(element => {
-    console.log('element', element);
-    console.log('element fabric', elementFabric(element));
-    let el_html = elementFabric(element)?.html;
-    console.log('reactEl.innerHTML', el_html);
-    return el_html;
-  });
-  return svgElements.join('');
-}
-
