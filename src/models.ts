@@ -39,6 +39,30 @@ interface JsonScene {
   guides?: Map<string, any>;
 }
 
+export interface ITextureInfo {
+  uri: string;
+  lengthRepeatScale: number;
+  heightRepeatScale: number;
+  normal?: {
+    uri: string;
+    normalScaleX: number;
+    normalScaleY: number;
+    lengthRepeatScale: number;
+    heightRepeatScale: number;
+  };
+}
+
+export interface ITexture {
+  [key: string]: ITextureInfo | undefined;
+}
+
+export interface IElement {
+  vertices: string[]; // ID ссылок на вершины
+  properties: Map<string, any>; // Свойства элемента
+  holes: string[]; // ID дыр
+  selected: boolean;
+}
+
 type MapList<T> = Map<string, T>;
 
 const safeLoadMapList = <T>(
@@ -171,7 +195,7 @@ interface SharedAttributes {
   id: string;
   type: string;
   prototype: string;
-   name: string;
+  name: string;
   misc: Map<string, any>;
   selected: boolean;
   properties: Map<string, any>;
@@ -245,11 +269,11 @@ export class Layer extends Record({
   opacity: 1,
   name: '',
   visible: true,
-  vertices: Map(),
-  lines: Map(),
-  holes: Map(),
-  areas: Map(),
-  items: Map(),
+  vertices: Map<string, Vertex>(),
+  lines: Map<string, Line>(),
+  holes: Map<string, Hole>(),
+  areas: Map<string, Area>(),
+  items: Map<string, Item>(),
   selected: new ElementsSet(),
 }, 'Layer') {
   constructor(json: any = {}) {
@@ -293,7 +317,7 @@ export class Scene extends Record({
   unit: 'cm',
   layers: Map<string, Layer>(),
   grids: Map<string, Grid>(),
-  selectedLayer: null,
+  selectedLayer: null as string | null,
   groups: Map<string, Group>(),
   width: 3000,
   height: 2000,

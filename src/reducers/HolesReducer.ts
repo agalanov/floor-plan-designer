@@ -1,5 +1,5 @@
 import { Hole } from '../class/Export';
-import { history } from '../utils/export';
+import { history } from '../utils/Export';
 import {
   SELECT_TOOL_DRAWING_HOLE,
   UPDATE_DRAWING_HOLE,

@@ -22,30 +22,7 @@ import {
 } from 'three';
 
 import * as SharedStyle from '../../shared-style';
-
-interface TextureInfo {
-  uri: string;
-  lengthRepeatScale: number;
-  heightRepeatScale: number;
-  normal?: {
-    uri: string;
-    normalScaleX: number;
-    normalScaleY: number;
-    lengthRepeatScale: number;
-    heightRepeatScale: number;
-  };
-}
-
-interface Texture {
-  [key: string]: TextureInfo | undefined;
-}
-
-interface Element {
-  vertices: string[]; // ID ссылок на вершины
-  properties: Map<string, any>; // Свойства элемента
-  holes: string[]; // ID дыр
-  selected: boolean;
-}
+import { IElement, ITextureInfo } from '../../models';
 
 interface Layer {
   vertices: Map<string, { x: number; y: number }>;
@@ -55,7 +32,7 @@ interface Layer {
 interface Scene extends Object3D { } // Или конкретный тип сцены
 
 interface Textures {
-  [key: string]: TextureInfo | undefined;
+  [key: string]: ITextureInfo | undefined;
 }
 
 /**
@@ -63,7 +40,7 @@ interface Textures {
  */
 const applyTexture = (
   material: Material,
-  texture: TextureInfo | undefined,
+  texture: ITextureInfo | undefined,
   length: number,
   height: number
 ): void => {
@@ -171,7 +148,7 @@ const createShape = (shapeCoords: [number, number][]): Shape => {
  * Создает геометрию области
  */
 export function createArea(
-  element: Element,
+  element: IElement,
   layer: Layer,
   scene: Scene,
   textures: Textures
@@ -234,7 +211,7 @@ export function createArea(
  * Обновление области
  */
 export function updatedArea(
-  element: Element,
+  element: IElement,
   layer: Layer,
   scene: Scene,
   textures: Textures,

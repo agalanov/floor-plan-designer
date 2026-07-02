@@ -1,5 +1,6 @@
 import React from 'react';
 import polylabel from 'polylabel';
+import { Point } from '../../types/Point';
 
 const STYLE_TEXT: React.CSSProperties = {
   textAnchor: 'middle',
@@ -102,11 +103,6 @@ const Area: React.FC<AreaProps> = ({ layer, area, catalog }) => {
 };
 
 export default Area;
-type Point = {
-  x: number;
-  y: number;
-};
-
 function normalize(point: Point | number[]): Point {
   if (Array.isArray(point)) {
     return {

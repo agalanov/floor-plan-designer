@@ -1,4 +1,4 @@
-import { IDBroker } from '../utils/export';
+import { IDBroker } from '../utils/Export';
 import { Map } from 'immutable'; // Предполагая, что вы используете Immutable.js для управления состоянием
 
 type StateType = Map<string, any>; // Замените any на более конкретный тип, если это возможно

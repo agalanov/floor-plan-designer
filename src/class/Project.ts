@@ -5,7 +5,7 @@ import {
   MODE_IDLE
 } from '../types/Constants';
 import { State, Catalog } from '../models';
-import { history } from '../utils/export';
+import { history } from '../utils/Export';
 import {
   Layer,
   Group,

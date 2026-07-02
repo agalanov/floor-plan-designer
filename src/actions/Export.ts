@@ -22,12 +22,12 @@ export {
 
 export default {
   ProjectActions,
-  viewer2DActions,
-  linesActions,
-  holesActions,
-  sceneActions,
-  verticesActions,
-  itemsActions,
-  areaActions,
-  groupsActions
+  Viewer2DActions,
+  LinesActions,
+  HolesActions,
+  SceneActions,
+  VerticesActions,
+  ItemsActions,
+  AreaActions,
+  GroupsActions
 };

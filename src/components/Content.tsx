@@ -1,9 +1,5 @@
 import React from 'react';
-import Viewer2D from './viewer2d/viewer2d';
-import Viewer3D from './viewer3d/viewer3d';
-import Viewer3DFirstPerson from './viewer3d/viewer3d-first-person';
-import CatalogList from './catalog-view/catalog-list';
-import ProjectConfigurator from './configurator/project-configurator';
+import Viewer2D from './viewer2d/Viewer2d';
 import * as constants from '../constants';
 
 // Интерфейс для пропсов
@@ -18,15 +14,22 @@ const Content: React.FC<ContentProps> = ({ width, height, state, customContents 
   const mode = state.get('mode');
 
   switch (mode) {
-    case constants.MODE_3D_VIEW:
-      return <Viewer3D state={state} width={width} height={height} />;
+    // 3D режимы пока не реализованы
+    // case constants.MODE_3D_VIEW:
+    //   return <Viewer3D state={state} width={width} height={height} />;
 
-    case constants.MODE_3D_FIRST_PERSON:
-      return <Viewer3DFirstPerson state={state} width={width} height={height} />;
+    // case constants.MODE_3D_FIRST_PERSON:
+    //   return <Viewer3DFirstPerson state={state} width={width} height={height} />;
 
-    case constants.MODE_VIEWING_CATALOG:
-      return <CatalogList state={state} width={width} height={height} />;
+    // Каталог и конфигуратор проекта пока не реализованы
+    // case constants.MODE_VIEWING_CATALOG:
+    //   return <CatalogList state={state} width={width} height={height} />;
 
+    case constants.MODE_CONFIGURING_PROJECT:
+      // Пока возвращаем Viewer2D для конфигуратора
+      return <Viewer2D state={state} width={width} height={height} />;
+
+    // Все 2D режимы
     case constants.MODE_IDLE:
     case constants.MODE_2D_ZOOM_IN:
     case constants.MODE_2D_ZOOM_OUT:
@@ -42,15 +45,13 @@ const Content: React.FC<ContentProps> = ({ width, height, state, customContents 
     case constants.MODE_ROTATING_ITEM:
       return <Viewer2D state={state} width={width} height={height} />;
 
-    case constants.MODE_CONFIGURING_PROJECT:
-      return <ProjectConfigurator width={width} height={height} state={state} />;
-
     default:
-      if (mode in customContents) {
+      if (customContents && mode in customContents) {
         const CustomContent = customContents[mode];
         return <CustomContent width={width} height={height} state={state} />;
       } else {
-        throw new Error(`Mode ${mode} doesn't have a mapped content`);
+        // По умолчанию возвращаем Viewer2D
+        return <Viewer2D state={state} width={width} height={height} />;
       }
   }
 };

@@ -1,9 +1,10 @@
 import { Map, List, fromJS, Map as ImmutableMap } from 'immutable';
 import { Layer, Group } from './Export';
-import { IDBroker, NameGenerator } from '../utils/export';
+import { IDBroker, NameGenerator } from '../utils/Export';
 import { nearestSnap, addLineSegmentSnap } from '../utils/Snap';
 import { MODE_IDLE, MODE_DRAWING_HOLE, MODE_DRAGGING_HOLE } from '../types/Constants';
-import { GeometryUtils } from '../utils/export';
+import { GeometryUtils } from '../utils/Export';
+import { State, Group as GroupModel } from '../models';
 
 interface HoleProperties {
   [key: string]: any; // Define the structure of properties based on your requirements
@@ -16,20 +17,6 @@ interface Hole {
   offset: number;
   line: string;
   properties: HoleProperties;
-}
-
-interface State {
-  catalog: any; // Adjust this type based on your catalog structure
-  scene: {
-    layers: Map<string, any>; // Replace with the actual structure
-    selectedLayer: string;
-    groups: List<any>;
-  };
-  snapElements: List<any>;
-  snapMask: Map<string, boolean>;
-  mode: string;
-  drawingSupport: Map<string, any>;
-  draggingSupport?: Map<string, any>;
 }
 
 class HoleManager {
@@ -46,7 +33,7 @@ class HoleManager {
     };
 
     state = state.setIn(['scene', 'layers', layerID, 'holes', holeID], hole);
-    state = state.updateIn(['scene', 'layers', layerID, 'lines', lineID, 'holes'], holes => holes.push(holeID));
+    state = state.updateIn(['scene', 'layers', layerID, 'lines', lineID, 'holes'], holes => (holes as List<string>).push(holeID));
 
     return { updatedState: state, hole };
   }
@@ -63,15 +50,17 @@ class HoleManager {
     state = this.unselect(state, layerID, holeID).updatedState;
     state = Layer.removeElement(state, layerID, 'holes', holeID).updatedState;
 
-    state = state.updateIn(['scene', 'layers', layerID, 'lines', hole.line, 'holes'], (holes: List<string>) => {
-      const index = holes.findIndex(ID => holeID === ID);
-      return index !== -1 ? holes.remove(index) : holes;
+    state = state.updateIn(['scene', 'layers', layerID, 'lines', hole.line, 'holes'], holes => {
+      const index = (holes as List<string>).findIndex(ID => holeID === ID);
+      return index !== -1 ? (holes as List<string>).remove(index) : holes;
     });
 
-    state.getIn(['scene', 'groups']).forEach((group: any) => {
-      state = Group.removeElement(state, group.id, layerID, 'holes', holeID).updatedState;
-    });
-
+    const groups = state.getIn(['scene', 'groups']) as Map<string, GroupModel>;
+    if (groups) {
+      groups.forEach(group => {
+        state = Group.removeElement(state, group.id, layerID, 'holes', holeID).updatedState; 
+      });
+    }
     return { updatedState: state };
   }
 

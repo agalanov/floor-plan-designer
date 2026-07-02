@@ -71,3 +71,19 @@ export const historyPop = <T>(history: HistoryStructure<T>): HistoryStructure<T>
   // Если история пуста или last отсутствует, возвращаем исходное состояние
   return history;
 };
+
+/**
+ * Возвращает длину истории
+ * @param history - текущая структура истории
+ * @returns количество элементов в истории
+ */
+export const historyHistoryLength = <T>(history: HistoryStructure<T>): number => {
+  return history.list.size;
+};
+
+// Экспорт по умолчанию
+export default {
+  historyPush,
+  historyPop,
+  historyHistoryLength
+};

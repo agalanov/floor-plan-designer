@@ -11,7 +11,7 @@ import {
   GeometryUtils,
   SnapUtils,
   SnapSceneUtils,
-} from '../utils/export';
+} from '../utils/Export';
 
 import {
   MODE_IDLE,
@@ -20,18 +20,7 @@ import {
   MODE_DRAGGING_LINE
 } from '../types/Constants';
 
-// Define types based on your application's data structure
-interface State {
-  scene: {
-    layers: Map<string, Layer>;
-    groups: List<Group>;
-  };
-  snapMask: List<any>;
-  snapElements?: List<any>;
-  drawingSupport?: Map<string, any>;
-  draggingSupport?: Map<string, any>;
-  mode: string;
-}
+import { State } from '../models';
 
 interface LineProps {
   id: string;

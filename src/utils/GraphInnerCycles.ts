@@ -2,8 +2,9 @@ import { Graph } from './Graph';
 import { getEdgesOfSubgraphs } from './GetEdgesOfSubgraphs';
 import graphCycles from './GraphCycles';
 import {List} from 'immutable';
+import { Point } from '../types/PointAsArray';
 
-export function calculateInnerCycles(verticesArray, edgesArray) {
+export function calculateInnerCycles(verticesArray: Point[], edgesArray: number[][]) {
   let innerCycles = new List();
 
   let graph = new Graph(verticesArray.length);
@@ -18,7 +19,7 @@ export function calculateInnerCycles(verticesArray, edgesArray) {
   let subgraphs = graph.subgraphs.filter(subgraph => subgraph.length >= 3);
   let edgesOfSubgraphsArray = getEdgesOfSubgraphs(subgraphs, graph);
 
-  let edges = [];
+  let edges: Point[] = [];
   edgesOfSubgraphsArray.forEach(es => {
     es.forEach(edge => edges.push(edge))
   });

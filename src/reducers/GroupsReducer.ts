@@ -1,6 +1,6 @@
 import { GROUP_ACTIONS } from '../types/Constants';
 import { Group } from '../class/Export';
-import { history } from '../utils/export';
+import { history } from '../utils/Export';
 
 // Определим тип состояния
 interface State {

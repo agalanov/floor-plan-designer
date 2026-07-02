@@ -1,5 +1,5 @@
 import { Layer } from '../class/Export';
-import { history } from '../utils/export';
+import { history } from '../utils/Export';
 import {
   ADD_LAYER,
   SELECT_LAYER,

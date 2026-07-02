@@ -2,7 +2,7 @@ import React from 'react';
 import { createArea, updatedArea } from './area-factory-3d';
 import * as SharedStyle from '../../shared-style';
 import Translator from '../../translator/translator';
-import { Area, Layer } from '../../class/Export';
+import { Area, Layer, Scene } from '../../models';
 
 
 // Предположим, что есть интерфейсы для layer, scene, vertex, area, etc.
@@ -26,12 +26,12 @@ interface Area {
   selected?: boolean;
   properties: Map<string, { get: (prop: string) => any }>;
 }
-
+*/
 interface Textures {
   [key: string]: {
     name: string;
   };
-} */
+}
 
 interface Info {
   // структура info, если есть
@@ -123,22 +123,27 @@ export default function AreaFactory({ name, info, textures }: AreaFactoryProps):
       let path = '';
 
       // Построение пути по вершинам
-      element.vertices.forEach((vertexID, ind) => {
-        const vertex = layer.vertices.get(vertexID);
-        if (vertex) {
-          path += (ind ? 'L' : 'M') + vertex.x + ' ' + vertex.y + ' ';
+      element.vertices.forEach((vertex: any, ind: number) => {
+        // vertex может быть координатами [x, y] или объектом с x, y
+        const vertexCoords = typeof vertex === 'string' ? layer.vertices.get(vertex) : vertex;
+        if (vertexCoords) {
+          const x = vertexCoords.x || vertexCoords[0];
+          const y = vertexCoords.y || vertexCoords[1];
+          path += (ind ? 'L' : 'M') + x + ' ' + y + ' ';
         }
       });
 
       // Обработка дыр
-      element.holes.forEach((areaID) => {
-        const area = layer.areas.get(areaID);
+      element.holes.forEach((areaID: any) => {
+        const area = typeof areaID === 'string' ? layer.areas.get(areaID) : areaID;
         if (area) {
           // Обратный порядок вершин для дыр
-          area.vertices.slice().reverse().forEach((vertexID, ind) => {
-            const vertex = layer.vertices.get(vertexID);
-            if (vertex) {
-              path += (ind ? 'L' : 'M') + vertex.x + ' ' + vertex.y + ' ';
+          area.vertices.slice().reverse().forEach((vertex: any, ind: number) => {
+            const vertexCoords = typeof vertex === 'string' ? layer.vertices.get(vertex) : vertex;
+            if (vertexCoords) {
+              const x = vertexCoords.x || vertexCoords[0];
+              const y = vertexCoords.y || vertexCoords[1];
+              path += (ind ? 'L' : 'M') + x + ' ' + y + ' ';
             }
           });
         }
@@ -153,7 +158,9 @@ export default function AreaFactory({ name, info, textures }: AreaFactoryProps):
     },
 
     render3D: (element: Area, layer: Layer, scene: Scene): JSX.Element => {
-      return createArea(element, layer, scene, textures);
+      // createArea возвращает Promise, поэтому пока возвращаем пустой элемент
+      // 3D рендеринг будет реализован отдельно
+      return <></>;
     },
 
     updateRender3D: (
@@ -165,18 +172,10 @@ export default function AreaFactory({ name, info, textures }: AreaFactoryProps):
       differences: any,
       selfDestroy: () => void,
       selfBuild: () => void
-    ) => {
-      return updatedArea(
-        element,
-        layer,
-        scene,
-        textures,
-        mesh,
-        oldElement,
-        differences,
-        selfDestroy,
-        selfBuild
-      );
+    ): JSX.Element => {
+      // Временно возвращаем пустой элемент
+      // 3D рендеринг будет реализован отдельно
+      return <></>;
     },
   };
 

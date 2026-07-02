@@ -3,7 +3,7 @@ import { Layer, Vertex, Group } from './Export';
 import {
   IDBroker,
   NameGenerator
-} from '../utils/export';
+} from '../utils/Export';
 import { Area as AreaModel, Catalog, State, Group as GroupModel } from '../models';
 
 // Определим типы

@@ -5,7 +5,7 @@ import {
     GeometryUtils,
     SnapSceneUtils,
     SnapUtils
-} from '../utils/export';
+} from '../utils/Export';
 import {
     MODE_DRAGGING_VERTEX,
     MODE_IDLE
@@ -125,7 +125,7 @@ class Vertex {
         vertexID: string
     ): { updatedState: State } {
         state = state.setIn(['scene', 'layers', layerID, 'vertices', vertexID, 'selected'], true);
-        state = state.updateIn(['scene', 'layers', layerID, 'selected', 'vertices'], elems => elems.push(vertexID));
+        state = state.updateIn(['scene', 'layers', layerID, 'selected', 'vertices'], (elems) => { if (List.isList(elems)) { elems.push(vertexID) } });
 
         return { updatedState: state };
     }

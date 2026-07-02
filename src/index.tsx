@@ -6,9 +6,9 @@ import reportWebVitals from './reportWebVitals';
 
 import { createStore, applyMiddleware, compose, Store } from 'redux';
 import { Provider } from 'react-redux';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 
-import reducers from './reducers/reducer'; // Change the extension to .ts if necessary
+import reducers from './reducers/Reducer'; // Change the extension to .ts if necessary
 
 // Define the state type if needed
 // interface AppState {
@@ -45,13 +45,14 @@ reportWebVitals();
  ****************************** DEBUG ************************************
  *************************************************************************/
  const Metior: any = window.Metior || {};
- Metior.ReactPerf = require('react-addons-perf');
+ // react-addons-perf несовместим с React 18, отключено
+ // Metior.ReactPerf = require('react-addons-perf');
  Metior.store = store;
  Metior.dispatch = store.dispatch;
  Metior.getState = () => store.getState(); // Change this if you're using Immutable.js
  Metior.actions = {
-   projectActions: require('./actions/projectActions'),
-   viewer2d: require('./actions/viewer2dActions')
+   projectActions: require('./actions/ProjectActions'),
+   viewer2d: require('./actions/Viewer2dActions')
  };
  
  console.group("Metior");

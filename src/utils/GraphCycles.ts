@@ -2,7 +2,7 @@
  * UTILS
  */
 
-type Point = [number, number];
+import { Point } from "../types/PointAsArray";
 
 function sub(v1: Point, v2: Point): Point {
   return [v1[0] - v2[0], v1[1] - v2[1]];
@@ -17,7 +17,7 @@ function mod(n: number, m: number): number {
  */
 
 interface EVMapping {
-  ev: [number, number];
+  ev: Point;
   color: number;
   direction: number;
 }

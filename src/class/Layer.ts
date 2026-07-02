@@ -4,7 +4,7 @@ import {
   GraphInnerCycles,
   GeometryUtils,
   IDBroker
-} from '../utils/export';
+} from '../utils/Export';
 import { Layer as LayerModel, State } from '../models';
 
 class Layer {
@@ -159,7 +159,7 @@ class Layer {
       let areaVerticesList = verticesCoordsForArea[i].vertices.flatten().toArray();
       for (j = 0; j < verticesCoordsForArea.length; j++) {
         if (i !== j) {
-          let isHole = GeometryUtils.ContainsPoint(areaVerticesList,
+          let isHole = GeometryUtils.containsPoint(areaVerticesList,
             verticesCoordsForArea[j].vertices.get(0).get(0),
             verticesCoordsForArea[j].vertices.get(0).get(1));
           if (isHole) {

@@ -7,27 +7,29 @@ import {
     Layer,
     Vertex
   } from './Export';
-  import { Map, List } from 'immutable';
+  import { Map as ImmutableMap, List } from 'immutable';
   import { Group as GroupModel, State } from '../models';
   import { IDBroker, MathUtils, GeometryUtils } from '../utils/Export';
     
   class Group {
-    
+
     static select(state: State, groupID: string) {
-      let layerList = state.getIn(['scene', 'groups', groupID, 'elements']);
-  
+      const s: any = state;
+
+      let layerList = s.getIn(['scene', 'groups', groupID, 'elements']);
+
       state = Project.setAlterate(state).updatedState;
-  
-      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]) => {
+
+      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]: [string, any]) => {
         state = Layer.unselectAll(state, groupLayerID).updatedState;
-  
+
         const lines = groupLayerElements.get('lines');
         const holes = groupLayerElements.get('holes');
         const items = groupLayerElements.get('items');
         const areas = groupLayerElements.get('areas');
-  
-        if (lines) lines.forEach((lineID: string) => { 
-          state = Line.select(state, groupLayerID, lineID).updatedState; 
+
+        if (lines) lines.forEach((lineID: string) => {
+          state = Line.select(state, groupLayerID, lineID).updatedState;
         });
         if (holes) holes.forEach((holeID: string) => { 
           state = Hole.select(state, groupLayerID, holeID).updatedState; 
@@ -42,7 +44,7 @@ import {
   
       state = Project.setAlterate(state).updatedState;
   
-      const groups = state.getIn(['scene', 'groups']).map(g => g.set('selected', false));
+      const groups = s.getIn(['scene', 'groups']).map((g: any) => g.set('selected', false));
   
       state = state.setIn(['scene', 'groups'], groups).setIn(['scene', 'groups', groupID, 'selected'], true);
   
@@ -50,8 +52,9 @@ import {
     }
   
     static unselect(state: State, groupID: string) {
-      const layerList = state.getIn(['scene', 'groups', groupID, 'elements']);
-      const reduced = layerList.reduce((newState, layer: any, layerID: string) => {
+      const s: any = state;
+      const layerList = s.getIn(['scene', 'groups', groupID, 'elements']);
+      const reduced = layerList.reduce((newState: State, layer: any, layerID: string) => {
         return Layer.unselectAll(newState, layerID).updatedState;
       }, state);
       state = reduced.setIn(['scene', 'groups', groupID, 'selected'], false);
@@ -67,10 +70,11 @@ import {
     }
   
     static createFromSelectedElements(state: State) {
+      const s: any = state;
       const groupID = IDBroker.acquireID();
       state = state.setIn(['scene', 'groups', groupID], new GroupModel({ id: groupID, name: groupID }));
   
-      state.getIn(['scene', 'layers']).forEach((layer: any) => {
+      s.getIn(['scene', 'layers']).forEach((layer: any) => {
         const layerID = layer.get('id');
         const layerElements = {
           'lines': layer.get('lines').filter((el: any) => el.get('selected')),
@@ -80,7 +84,7 @@ import {
         };
   
         for (const elementPrototype in layerElements) {
-          layerElements[elementPrototype].forEach((el: any) => {
+          (layerElements as any)[elementPrototype].forEach((el: any) => {
             state = this.addElement(state, groupID, layerID, elementPrototype, el.get('id')).updatedState;
           });
         }
@@ -90,8 +94,9 @@ import {
     }
   
     static addElement(state: State, groupID: string, layerID: string, elementPrototype: string, elementID: string) {
-      const actualList = state.getIn(['scene', 'groups', groupID, 'elements', layerID, elementPrototype]) || new List<string>();
-  
+      const s: any = state;
+      const actualList = s.getIn(['scene', 'groups', groupID, 'elements', layerID, elementPrototype]) || List<string>();
+
       if (!actualList.contains(elementID)) {
         state = state.setIn(['scene', 'groups', groupID, 'elements', layerID, elementPrototype], actualList.push(elementID));
         state = this.reloadBarycenter(state, groupID).updatedState;
@@ -108,9 +113,10 @@ import {
     }
   
     static reloadBarycenter(state: State, groupID: string) {
-      const layerList = state.getIn(['scene', 'groups', groupID, 'elements']);
+      const s: any = state;
+      const layerList = s.getIn(['scene', 'groups', groupID, 'elements']);
   
-      const { a, b, c, d, e, f, SVGHeight } = state.get('viewer2D').toJS();
+      const { a, b, c, d, e, f, SVGHeight } = s.get('viewer2D').toJS();
       const m1 = [
         [a, b, c],
         [d, e, f],
@@ -121,7 +127,7 @@ import {
       let yBar = 0;
       let elementCount = 0;
   
-      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]) => {
+      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]: [string, any]) => {
         state = Layer.unselectAll(state, groupLayerID).updatedState;
   
         const lines = groupLayerElements.get('lines');
@@ -130,8 +136,8 @@ import {
         const areas = groupLayerElements.get('areas');
   
         if (lines) lines.forEach((lineID: string) => {
-          const vertices = state.getIn(['scene', 'layers', groupLayerID, 'lines', lineID, 'vertices'])
-            .map((vID: string) => state.getIn(['scene', 'layers', groupLayerID, 'vertices', vID]));
+          const vertices = s.getIn(['scene', 'layers', groupLayerID, 'lines', lineID, 'vertices'])
+            .map((vID: string) => s.getIn(['scene', 'layers', groupLayerID, 'vertices', vID]));
   
           const { x: x1, y: y1 } = vertices.get(0);
           const { x: x2, y: y2 } = vertices.get(1);
@@ -143,9 +149,9 @@ import {
         });
   
         if (holes) holes.forEach((holeID: string) => {
-          const hole = state.getIn(['scene', 'layers', groupLayerID, 'holes', holeID]);
-          const lineVertices = state.getIn(['scene', 'layers', groupLayerID, 'lines', hole.line, 'vertices'])
-            .map((vID: string) => state.getIn(['scene', 'layers', groupLayerID, 'vertices', vID]));
+          const hole = s.getIn(['scene', 'layers', groupLayerID, 'holes', holeID]);
+          const lineVertices = s.getIn(['scene', 'layers', groupLayerID, 'lines', hole.line, 'vertices'])
+            .map((vID: string) => s.getIn(['scene', 'layers', groupLayerID, 'vertices', vID]));
           const { x: x1, y: y1 } = lineVertices.get(0);
           const { x: x2, y: y2 } = lineVertices.get(1);
           const { x, y } = GeometryUtils.extendLine(x1, y1, x2, y2, hole.offset * GeometryUtils.pointsDistance(x1, y1, x2, y2));
@@ -156,7 +162,7 @@ import {
         });
   
         if (items) items.forEach((itemID: string) => {
-          const { x, y } = state.getIn(['scene', 'layers', groupLayerID, 'items', itemID]);
+          const { x, y } = s.getIn(['scene', 'layers', groupLayerID, 'items', itemID]);
   
           xBar += x;
           yBar += y;
@@ -164,8 +170,8 @@ import {
         });
   
         if (areas) areas.forEach((areaID: string) => {
-          const areaVertices = state.getIn(['scene', 'layers', groupLayerID, 'areas', areaID, 'vertices'])
-            .map((vID: string) => state.getIn(['scene', 'layers', groupLayerID, 'vertices', vID])).toJS();
+          const areaVertices = s.getIn(['scene', 'layers', groupLayerID, 'areas', areaID, 'vertices'])
+            .map((vID: string) => s.getIn(['scene', 'layers', groupLayerID, 'vertices', vID])).toJS();
           const { x, y } = GeometryUtils.verticesMidPoint(areaVertices);
   
           xBar += x;
@@ -182,7 +188,8 @@ import {
     }
   
     static removeElement(state: State, groupID: string, layerID: string, elementPrototype: string, elementID: string) {
-      const actualList = state.getIn(['scene', 'groups', groupID, 'elements', layerID, elementPrototype]);
+      const s: any = state;
+      const actualList = s.getIn(['scene', 'groups', groupID, 'elements', layerID, elementPrototype]);
   
       if (!actualList || !actualList.contains(elementID)) {
         return { updatedState: state };
@@ -193,13 +200,13 @@ import {
       return { updatedState : state };
     }
   
-    static setAttributes(state: State, groupID: string, attributes: Map<string, any>) {
+    static setAttributes(state: State, groupID: string, attributes: ImmutableMap<string, any>) {
       state = state.mergeIn(['scene', 'groups', groupID], attributes);
   
       return { updatedState : state };
     }
   
-    static setProperties(state: State, groupID: string, properties: Map<string, any>) {
+    static setProperties(state: State, groupID: string, properties: ImmutableMap<string, any>) {
       state = state.mergeIn(['scene', 'groups', groupID, 'properties'], properties);
   
       return { updatedState : state };
@@ -212,9 +219,10 @@ import {
     }
   
     static removeAndDeleteElements(state: State, groupID: string) {
-      const layerList = state.getIn(['scene', 'groups', groupID, 'elements']);
+      const s: any = state;
+      const layerList = s.getIn(['scene', 'groups', groupID, 'elements']);
   
-      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]) => {
+      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]: [string, any]) => {
         state = Layer.unselectAll(state, groupLayerID).updatedState;
   
         const lines = groupLayerElements.get('lines');
@@ -247,12 +255,13 @@ import {
     }
   
     static translate(state: State, groupID: string, x: number, y: number) {
-      const deltaX = x - state.getIn(['scene', 'groups', groupID, 'x']);
-      const deltaY = y - state.getIn(['scene', 'groups', groupID, 'y']);
+      const s: any = state;
+      const deltaX = x - s.getIn(['scene', 'groups', groupID, 'x']);
+      const deltaY = y - s.getIn(['scene', 'groups', groupID, 'y']);
   
-      const layerList = state.getIn(['scene', 'groups', groupID, 'elements']);
+      const layerList = s.getIn(['scene', 'groups', groupID, 'elements']);
   
-      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]) => {
+      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]: [string, any]) => {
         const lines = groupLayerElements.get('lines');
         const items = groupLayerElements.get('items');
   
@@ -260,28 +269,28 @@ import {
         if (lines) {
           const vertices: Record<string, any> = {};
           lines.forEach((lineID: string) => {
-            const line = state.getIn(['scene', 'layers', groupLayerID, 'lines', lineID]);
-            if (!vertices[line.vertices.get(0)]) vertices[line.vertices.get(0)] = state.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(0)]);
-            if (!vertices[line.vertices.get(1)]) vertices[line.vertices.get(1)] = state.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(1)]);
+            const line = s.getIn(['scene', 'layers', groupLayerID, 'lines', lineID]);
+            if (!vertices[line.vertices.get(0)]) vertices[line.vertices.get(0)] = s.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(0)]);
+            if (!vertices[line.vertices.get(1)]) vertices[line.vertices.get(1)] = s.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(1)]);
           });
   
           for (let vertexID in vertices) {
             const { x: xV, y: yV } = vertices[vertexID];
-            state = Vertex.setAttributes(state, groupLayerID, vertexID, new Map({ x: xV + deltaX, y: yV + deltaY })).updatedState;
+            state = Vertex.setAttributes(state, groupLayerID, vertexID, ImmutableMap({ x: xV + deltaX, y: yV + deltaY } as any) as any).updatedState;
           }
   
           // Need to be separated from setAttributes cycle
           for (let vertexID in vertices) {
-            state = Vertex.beginDraggingVertex(state, groupLayerID, vertexID).updatedState;
-            state = Vertex.endDraggingVertex(state).updatedState;
+            state = Vertex.beginDraggingVertex(state, groupLayerID, vertexID, 0, 0).updatedState;
+            state = Vertex.endDraggingVertex(state, 0, 0).updatedState;
           }
         }
   
         if (items) state = items
-          .map((itemID: string) => state.getIn(['scene', 'layers', groupLayerID, 'items', itemID]))
-          .reduce((newState, item: any) => {
+          .map((itemID: string) => s.getIn(['scene', 'layers', groupLayerID, 'items', itemID]))
+          .reduce((newState: State, item: any) => {
             const { x: xI, y: yI } = item;
-            return Item.setAttributes(newState, groupLayerID, item.id, new Map({ x: xI + deltaX, y: yI + deltaY })).updatedState;
+            return Item.setAttributes(newState, groupLayerID, item.id, ImmutableMap({ x: xI + deltaX, y: yI + deltaY } as any)).updatedState;
           }, state);
   
         state = Layer.detectAndUpdateAreas(state, groupLayerID).updatedState;
@@ -294,14 +303,15 @@ import {
     }
   
     static rotate(state: State, groupID: string, newAlpha: number) {
-      const { x: barX, y: barY, rotation } = state.getIn(['scene', 'groups', groupID]);
+      const s: any = state;
+      const { x: barX, y: barY, rotation } = s.getIn(['scene', 'groups', groupID]);
   
       const alpha = newAlpha - rotation;
-      state = Group.setAttributes(state, groupID, new Map({ rotation: newAlpha })).updatedState;
+      state = Group.setAttributes(state, groupID, ImmutableMap({ rotation: newAlpha } as any)).updatedState;
   
-      const layerList = state.getIn(['scene', 'groups', groupID, 'elements']);
+      const layerList = s.getIn(['scene', 'groups', groupID, 'elements']);
   
-      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]) => {
+      layerList.entrySeq().forEach(([groupLayerID, groupLayerElements]: [string, any]) => {
         const lines = groupLayerElements.get('lines');
         const items = groupLayerElements.get('items');
   
@@ -309,30 +319,30 @@ import {
         if (lines) {
           const vertices: Record<string, any> = {};
           lines.forEach((lineID: string) => {
-            const line = state.getIn(['scene', 'layers', groupLayerID, 'lines', lineID]);
-            if (!vertices[line.vertices.get(0)]) vertices[line.vertices.get(0)] = state.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(0)]);
-            if (!vertices[line.vertices.get(1)]) vertices[line.vertices.get(1)] = state.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(1)]);
+            const line = s.getIn(['scene', 'layers', groupLayerID, 'lines', lineID]);
+            if (!vertices[line.vertices.get(0)]) vertices[line.vertices.get(0)] = s.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(0)]);
+            if (!vertices[line.vertices.get(1)]) vertices[line.vertices.get(1)] = s.getIn(['scene', 'layers', groupLayerID, 'vertices', line.vertices.get(1)]);
           });
   
           for (let vertexID in vertices) {
             const { x: xV, y: yV } = vertices[vertexID];
             const { x: newX, y: newY } = GeometryUtils.rotatePointAroundPoint(xV, yV, barX, barY, alpha);
-            state = Vertex.setAttributes(state, groupLayerID, vertexID, new Map({ x: newX, y: newY })).updatedState;
+            state = Vertex.setAttributes(state, groupLayerID, vertexID, ImmutableMap({ x: newX, y: newY } as any) as any).updatedState;
           }
   
           // Need to be separated from setAttributes cycle
           for (let vertexID in vertices) {
-            state = Vertex.beginDraggingVertex(state, groupLayerID, vertexID).updatedState;
-            state = Vertex.endDraggingVertex(state).updatedState;
+            state = Vertex.beginDraggingVertex(state, groupLayerID, vertexID, 0, 0).updatedState;
+            state = Vertex.endDraggingVertex(state, 0, 0).updatedState;
           }
         }
   
         if (items) state = items
-          .map((itemID: string) => state.getIn(['scene', 'layers', groupLayerID, 'items', itemID]))
-          .reduce((newState, item: any) => {
+          .map((itemID: string) => s.getIn(['scene', 'layers', groupLayerID, 'items', itemID]))
+          .reduce((newState: State, item: any) => {
             const { x: xI, y: yI, rotation: rI } = item;
             const { x: newX, y: newY } = GeometryUtils.rotatePointAroundPoint(xI, yI, barX, barY, alpha);
-            return Item.setAttributes(newState, groupLayerID, item.id, new Map({ x: newX, y: newY, rotation: rI + alpha })).updatedState;
+            return Item.setAttributes(newState, groupLayerID, item.id, ImmutableMap({ x: newX, y: newY, rotation: rI + alpha } as any)).updatedState;
           }, state);
   
         state = Layer.detectAndUpdateAreas(state, groupLayerID).updatedState;
@@ -344,4 +354,3 @@ import {
   }
   
   export default Group;
-  
