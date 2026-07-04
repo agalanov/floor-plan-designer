@@ -4,12 +4,7 @@ import { List } from 'immutable';
 interface GridProps {
   width: number;
   height: number;
-  grid: {
-    properties: {
-      get: (key: string) => any;
-      has: (key: string) => boolean;
-    };
-  };
+  grid: any;
 }
 
 const GridHorizontalStreak: React.FC<GridProps> = ({ width, height, grid }) => {

@@ -17,12 +17,12 @@ function mod(n: number, m: number): number {
  */
 
 interface EVMapping {
-  ev: Point;
+  ev: any;
   color: number;
   direction: number;
 }
 
-function compute_ev_mapping(EV: Point[]): EVMapping[] {
+function compute_ev_mapping(EV: any[]): EVMapping[] {
   return EV.map(ev => ({
     ev,
     color: 0,
@@ -44,10 +44,10 @@ function compute_angle(P: Point, V: Point): number {
   return angle;
 }
 
-function compute_incidences(V: Point[], EV: Point[]): Incidence[][] {
+function compute_incidences(V: Point[], EV: any[]): Incidence[][] {
   return V.map((vertex, i) => {
     const incidence: Incidence[] = [];
-    EV.forEach((edge, j) => {
+    EV.forEach((edge: any, j: number) => {
       let endpoint: number | undefined;
       let position: number | undefined;
 
@@ -110,7 +110,7 @@ function get_next_edge(
   incidences: Incidence[][],
   edge: number,
   position: number,
-  EV: Point[]
+  EV: any[]
 ): NextEdge | undefined {
   const items = incidences[EV[edge][position]];
   const n_items = items.length;
@@ -136,23 +136,23 @@ function color(ev_mapping: EVMapping[], index: number, direction: number): void 
 
 interface CyclesResult {
   v_cycles: Point[][];
-  e_cycles: Point[][];
+  e_cycles: any[][];
   dir_e_cycles: number[][];
   ev_mapping: EVMapping[];
 }
 
-function find_cycles(V: Point[], EV: Point[]): CyclesResult {
+function find_cycles(V: Point[], EV: any[]): CyclesResult {
   const ev_mapping = compute_ev_mapping(EV);
   const incidences = compute_incidences(V, EV);
   const V_cycles: Point[][] = [];
-  const E_cycles: Point[][] = [];
+  const E_cycles: any[][] = [];
   const dir_E_cycles: number[][] = [];
 
   let start = get_starting_edge(incidences, ev_mapping);
 
   while (start !== undefined) {
     const { edge, position, direction } = start;
-    const V_cycle: Point[] = [
+    const V_cycle: any[] = [
       EV[edge][(position + 1) % 2],
       EV[edge][position]
     ];
@@ -184,8 +184,8 @@ function find_cycles(V: Point[], EV: Point[]): CyclesResult {
 }
 
 function find_short_cycles_indexes(
-  v_cycles: Point[][],
-  e_cycles: [number, number][][]
+  v_cycles: any[][],
+  e_cycles: any[][]
 ): number[] {
   const indexes: number[] = [];
   for (let i = 0; i < e_cycles.length; i++) {
@@ -198,7 +198,7 @@ function find_short_cycles_indexes(
   return indexes;
 }
 
-function find_inner_cycles(V: Point[], EV: Point[]) {
+function find_inner_cycles(V: Point[], EV: any[]) {
   const cycles = find_cycles(V, EV);
   const { v_cycles, e_cycles, dir_e_cycles, ev_mapping } = cycles;
   const short_cycles_indexes = find_short_cycles_indexes(v_cycles, e_cycles);
@@ -211,8 +211,8 @@ function find_inner_cycles(V: Point[], EV: Point[]) {
     dir_e_cycles.splice(indx, 1);
   });
 
-  const rooms_values = e_cycles.map((cycle, i) =>
-    cycle.map((edge, j) => {
+  const rooms_values = e_cycles.map((cycle: any, i: number) =>
+    cycle.map((edge: any, j: number) => {
       const dir = dir_e_cycles[i][j] > 0;
       let v1: number, v2: number;
       if (dir) {
@@ -226,17 +226,17 @@ function find_inner_cycles(V: Point[], EV: Point[]) {
     })
   );
 
-  const rooms_sums = rooms_values.map((room) => room.reduce((a, b) => a + b, 0));
-  const positive_count = rooms_sums.filter((sum) => sum > 0).length;
+  const rooms_sums = rooms_values.map((room: any) => room.reduce((a: number, b: number) => a + b, 0));
+  const positive_count = rooms_sums.filter((sum: number) => sum > 0).length;
   const negative_count = rooms_sums.length - positive_count;
 
   const rm_neg = positive_count >= negative_count ? 1 : -1;
 
   const filteredVCycles = v_cycles.filter(
-    (_, i) => rm_neg * rooms_sums[i] > 0
+    (_: any, i: number) => rm_neg * rooms_sums[i] > 0
   );
   const filteredECycles = e_cycles.filter(
-    (_, i) => rm_neg * rooms_sums[i] > 0
+    (_: any, i: number) => rm_neg * rooms_sums[i] > 0
   );
 
   return {
@@ -248,37 +248,3 @@ function find_inner_cycles(V: Point[], EV: Point[]) {
 
 // Экспортировать функцию по умолчанию
 export default find_inner_cycles;
-
-/**
-* DATA
-*/
-
-// let V = [[0.5774, 1.0], [1.0, 1.0], [1.1547, 0.0], [1.0, 0.0], [0.0, 0.0], [0.0, 0.732], [1.0, 0.1547], [0.732, 0.0], [1.0491, 0.183], [-0.317, 0.549], [1.0, 0.268], [0.183, -0.3169], [0.5491, 1.049], [0.4642, 1.0], [0.0, -0.4226], [0.0, 1.0]]
-// let EV = [[0, 1], [2, 3], [5, 4], [7, 6], [2, 8], [3, 6], [4, 9], [0, 10], [9, 5], [8, 10], [7, 11], [12, 13], [6, 8], [6, 10], [4, 7], [4, 11], [4, 14], [5, 15], [11, 14], [0, 12], [13, 15], [0, 13], [1, 10], [3, 7], [5, 13]]
-
-// let V = [[0,0],[10,0],[10,10],[0,10], [100,100],[110,100],[110,110],[100,110], [5,0], [5,10]]
-// let V = [[0,0.5],[12,-0.7],[14,14],[-2,10], [103,106],[117,98],[96,112],[104,109], [5.5,0.8], [4.8,10.5]]
-// let EV = [[3,9],[9,2],[2,1],[1,8],[8,0],[0,3],[8,9]] // IT WORKS
-// let EV = [[3,9],[9,2],[2,1],[1,8],[8,0],[0,3],[8,9], [5,6], [6,7], [2,5]] // IT DOESN'T WORK
-// let EV = [[3,2],[2,1],[1,0],[0,3]] // IT WORKS
-// let EV = [[2,3],[1,2],[0,1],[3,0]] // IT WORKS
-// let EV = [[2,3],[1,2],[0,1],[3,0],[6,7],[5,6],[4,5],[7,4]] // IT WORKS
-// let EV = [[3,2],[2,1],[1,0],[0,3],[7,6],[6,5],[5,4],[4,7]] // IT WORKS
-
-// let V = [[2,5],[5,6],[10,6.8],[23,8],[9.6,11.3],[20,15],[25,16],[29,18],[30,22],[4,11],[6,10],[24,25],[18,20],[27,7]]
-// let EV = [[0,1],[10,0],[9,10],[9,1],[1,2],[4,2],[3,13],[2,3],[4,5],[5,6],[6,7],[12,5],[12,11],[11,6],[11,8],[7,8],[9,4]]
-
-/**
-* MAIN
-*/
-
-// let cycles_data = find_inner_cycles(V, EV)
-// console.log('############## OUTPUT')
-// console.log('EDGES:')
-// console.log(cycles_data.e_cycles)
-// console.log('\n')
-// console.log('VERTICES:')
-// console.log(cycles_data.v_cycles)
-// console.log('\n')
-// console.log(cycles_data.ev_mapping.every(m => m.color === 2))
-

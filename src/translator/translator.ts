@@ -100,7 +100,7 @@ export default class Translator {
   /**
    * Получение языков браузера
    */
-  static getBrowserLanguages(): string[] {
+  static getBrowserLanguages(): readonly string[] {
     return navigator.languages ?? [navigator.language]
   }
 }

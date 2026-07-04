@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   ReactSVGPanZoom,
   TOOL_NONE,
@@ -10,28 +10,32 @@ import {
 import * as constants from '../../types/Constants';
 import State from './State';
 import * as SharedStyle from '../../shared-style';
-import { RulerX, RulerY } from './export';
+import RulerX from './RulerX';
+import RulerY from './RulerY';
 import PropTypes from 'prop-types';
+import type {
+  ProjectActions as ProjectActionsType,
+  Viewer2dActions as Viewer2dActionsType,
+  LinesActions as LinesActionsType,
+  HolesActions as HolesActionsType,
+  VerticesActions as VerticesActionsType,
+  ItemsActions as ItemsActionsType,
+  AreaActions as AreaActionsType,
+} from '../../types/Actions';
 
 interface Props {
-  state: any; // Replace with an appropriate type 
+  state: any;
   width: number;
   height: number;
+  Viewer2DActions?: Viewer2dActionsType;
+  LinesActions?: LinesActionsType;
+  HolesActions?: HolesActionsType;
+  VerticesActions?: VerticesActionsType;
+  ItemsActions?: ItemsActionsType;
+  AreaActions?: AreaActionsType;
+  ProjectActions?: ProjectActionsType;
+  catalog?: any;
 }
-
-interface ContextProps {
-  viewer2DActions: any; // Replace with an appropriate type
-  linesActions: any; // Replace with an appropriate type
-  holesActions: any; // Replace with an appropriate type
-  verticesActions: any; // Replace with an appropriate type
-  itemsActions: any; // Replace with an appropriate type
-  areaActions: any; // Replace with an appropriate type
-  projectActions: any; // Replace with an appropriate type
-  catalog: any; // Replace with an appropriate type
-}
-
-// Context for actions
-const ActionsContext = React.createContext<ContextProps | undefined>(undefined);
 
 // Tool mapping functions
 const mode2Tool = (mode: string) => {
@@ -49,7 +53,7 @@ const mode2Tool = (mode: string) => {
   }
 };
 
-const mode2PointerEvents = (mode: string) => {
+const mode2PointerEvents = (mode: string): React.CSSProperties => {
   switch (mode) {
     case constants.MODE_DRAWING_LINE:
     case constants.MODE_DRAWING_HOLE:
@@ -58,13 +62,13 @@ const mode2PointerEvents = (mode: string) => {
     case constants.MODE_DRAGGING_ITEM:
     case constants.MODE_DRAGGING_LINE:
     case constants.MODE_DRAGGING_VERTEX:
-      return { pointerEvents: 'none' };
+      return { pointerEvents: 'none' as React.CSSProperties['pointerEvents'] };
     default:
       return {};
   }
 };
 
-const mode2Cursor = (mode: string) => {
+const mode2Cursor = (mode: string): React.CSSProperties => {
   switch (mode) {
     case constants.MODE_DRAGGING_HOLE:
     case constants.MODE_DRAGGING_LINE:
@@ -111,23 +115,7 @@ const extractElementData = (node: Element): any => {
   };
 };
 
-const Viewer2D: React.FC<Props> = ({ state, width, height }) => {
-  const context = useContext(ActionsContext);
-  
-  if (!context) {
-    throw new Error('Viewer2D must be used within an ActionsProvider');
-  }
-
-  const {
-    viewer2DActions,
-    linesActions,
-    holesActions,
-    verticesActions,
-    itemsActions,
-    areaActions,
-    projectActions,
-    catalog,
-  } = context;
+const Viewer2D: React.FC<Props> = ({ state, width, height, Viewer2DActions, LinesActions, HolesActions, VerticesActions, ItemsActions, AreaActions, ProjectActions, catalog }) => {
 
   const { viewer2D, mode, scene } = state;
   const layerID = scene.selectedLayer;
@@ -143,39 +131,39 @@ const Viewer2D: React.FC<Props> = ({ state, width, height }) => {
     document.dispatchEvent(evt);
 
     const { x, y } = mapCursorPosition(viewerEvent);
-    projectActions.updateMouseCoord({ x, y });
+    ProjectActions.updateMouseCoord({ x, y });
 
     switch (mode) {
       case constants.MODE_DRAWING_LINE:
-        linesActions.updateDrawingLine(x, y, state.snapMask);
+        LinesActions.updateDrawingLine(x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAWING_HOLE:
-        holesActions.updateDrawingHole(layerID, x, y);
+        HolesActions.updateDrawingHole(layerID, x, y);
         break;
 
       case constants.MODE_DRAWING_ITEM:
-        itemsActions.updateDrawingItem(layerID, x, y);
+        ItemsActions.updateDrawingItem(layerID, x, y);
         break;
 
       case constants.MODE_DRAGGING_HOLE:
-        holesActions.updateDraggingHole(x, y);
+        HolesActions.updateDraggingHole(x, y);
         break;
 
       case constants.MODE_DRAGGING_LINE:
-        linesActions.updateDraggingLine(x, y, state.snapMask);
+        LinesActions.updateDraggingLine(x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAGGING_VERTEX:
-        verticesActions.updateDraggingVertex(x, y, state.snapMask);
+        VerticesActions.updateDraggingVertex(x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAGGING_ITEM:
-        itemsActions.updateDraggingItem(x, y);
+        ItemsActions.updateDraggingItem(x, y);
         break;
 
       case constants.MODE_ROTATING_ITEM:
-        itemsActions.updateRotatingItem(x, y);
+        ItemsActions.updateRotatingItem(x, y);
         break;
     }
 
@@ -196,23 +184,23 @@ const Viewer2D: React.FC<Props> = ({ state, width, height }) => {
 
       switch (elementData.prototype) {
         case 'lines':
-          linesActions.beginDraggingLine(elementData.layer, elementData.id, x, y, state.snapMask);
+          LinesActions.beginDraggingLine(elementData.layer, elementData.id, x, y, state.snapMask);
           break;
 
         case 'vertices':
-          verticesActions.beginDraggingVertex(elementData.layer, elementData.id, x, y, state.snapMask);
+          VerticesActions.beginDraggingVertex(elementData.layer, elementData.id, x, y, state.snapMask);
           break;
 
         case 'items':
           if (elementData.part === 'rotation-anchor') {
-            itemsActions.beginRotatingItem(elementData.layer, elementData.id, x, y);
+            ItemsActions.beginRotatingItem(elementData.layer, elementData.id, x, y);
           } else {
-            itemsActions.beginDraggingItem(elementData.layer, elementData.id, x, y);
+            ItemsActions.beginDraggingItem(elementData.layer, elementData.id, x, y);
           }
           break;
 
         case 'holes':
-          holesActions.beginDraggingHole(elementData.layer, elementData.id, x, y);
+          HolesActions.beginDraggingHole(elementData.layer, elementData.id, x, y);
           break;
 
         default:
@@ -239,62 +227,62 @@ const Viewer2D: React.FC<Props> = ({ state, width, height }) => {
 
         switch (elementData ? elementData.prototype : 'none') {
           case 'areas':
-            areaActions.selectArea(elementData.layer, elementData.id);
+            AreaActions.selectArea(elementData.layer, elementData.id);
             break;
 
           case 'lines':
-            linesActions.selectLine(elementData.layer, elementData.id);
+            LinesActions.selectLine(elementData.layer, elementData.id);
             break;
 
           case 'holes':
-            holesActions.selectHole(elementData.layer, elementData.id);
+            HolesActions.selectHole(elementData.layer, elementData.id);
             break;
 
           case 'items':
-            itemsActions.selectItem(elementData.layer, elementData.id);
+            ItemsActions.selectItem(elementData.layer, elementData.id);
             break;
 
           case 'none':
-            projectActions.unselectAll();
+            ProjectActions.unselectAll();
             break;
         }
         break;
 
       case constants.MODE_WAITING_DRAWING_LINE:
-        linesActions.beginDrawingLine(layerID, x, y, state.snapMask);
+        LinesActions.beginDrawingLine(layerID, x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAWING_LINE:
-        linesActions.endDrawingLine(x, y, state.snapMask);
-        linesActions.beginDrawingLine(layerID, x, y, state.snapMask);
+        LinesActions.endDrawingLine(x, y, state.snapMask);
+        LinesActions.beginDrawingLine(layerID, x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAWING_HOLE:
-        holesActions.endDrawingHole(layerID, x, y);
+        HolesActions.endDrawingHole(layerID, x, y);
         break;
 
       case constants.MODE_DRAWING_ITEM:
-        itemsActions.endDrawingItem(layerID, x, y);
+        ItemsActions.endDrawingItem(layerID, x, y);
         break;
 
       case constants.MODE_DRAGGING_LINE:
-        linesActions.endDraggingLine(x, y, state.snapMask);
+        LinesActions.endDraggingLine(x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAGGING_VERTEX:
-        verticesActions.endDraggingVertex(x, y, state.snapMask);
+        VerticesActions.endDraggingVertex(x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAGGING_ITEM:
-        itemsActions.endDraggingItem(x, y);
+        ItemsActions.endDraggingItem(x, y);
         break;
 
       case constants.MODE_DRAGGING_HOLE:
-        holesActions.endDraggingHole(x, y);
+        HolesActions.endDraggingHole(x, y);
         break;
 
       case constants.MODE_ROTATING_ITEM:
-        itemsActions.endRotatingItem(x, y);
+        ItemsActions.endRotatingItem(x, y);
         break;
     }
 
@@ -302,26 +290,30 @@ const Viewer2D: React.FC<Props> = ({ state, width, height }) => {
   };
 
   const onChangeValue = (value: any) => {
-    projectActions.updateZoomScale(value.a);
-    viewer2DActions.updateCameraView(value);
+    if (value && typeof value.a === 'number') {
+      ProjectActions.updateZoomScale(value.a);
+    }
+    if (value) {
+      Viewer2DActions.updateCameraView(value);
+    }
   };
 
   const onChangeTool = (tool: string) => {
     switch (tool) {
       case TOOL_NONE:
-        projectActions.selectToolEdit();
+        ProjectActions.selectToolEdit();
         break;
 
       case TOOL_PAN:
-        viewer2DActions.selectToolPan();
+        Viewer2DActions.selectToolPan();
         break;
 
       case TOOL_ZOOM_IN:
-        viewer2DActions.selectToolZoomIn();
+        Viewer2DActions.selectToolZoomIn();
         break;
 
       case TOOL_ZOOM_OUT:
-        viewer2DActions.selectToolZoomOut();
+        Viewer2DActions.selectToolZoomOut();
         break;
     }
   };
@@ -404,7 +396,7 @@ const Viewer2D: React.FC<Props> = ({ state, width, height }) => {
         style={{ gridColumn: 2, gridRow: 2 }}
         width={width - rulerSize}
         height={height - rulerSize}
-        value={viewer2D.isEmpty() ? null : viewer2D.toJS()}
+        value={viewer2D.isEmpty() ? { a: 1, b: 0, e: 0, f: 0 } : viewer2D.toJS()}
         onChangeValue={onChangeValue}
         tool={mode2Tool(mode)}
         onChangeTool={onChangeTool}
@@ -444,7 +436,7 @@ const Viewer2D: React.FC<Props> = ({ state, width, height }) => {
 export default Viewer2D;
 
   Viewer2D.propTypes = {
-    state: PropTypes.object.isRequired, // Use PropTypes.object instead of PropTypes.object.isRequired
+    state: PropTypes.object.isRequired,
     width: PropTypes.number.isRequired,
     height: PropTypes.number.isRequired,
   };

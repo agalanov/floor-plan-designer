@@ -1,4 +1,4 @@
-import { toFixedFloat, fAbs } from './math';
+import { toFixedFloat, fAbs } from './Math';
 import { EPSILON } from '../types/Constants';
 import { Vertex } from '../models';
 

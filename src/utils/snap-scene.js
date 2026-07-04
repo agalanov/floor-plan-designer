@@ -9,7 +9,7 @@ import {
   addLineSegmentSnap,
   addGridSnap
 } from './snap';
-import { GeometryUtils } from './export';
+import { GeometryUtils } from './Export';
 import { Map, List } from 'immutable';
 
 export function sceneSnapElements(scene, snapElements = new List(), snapMask = new Map()) {

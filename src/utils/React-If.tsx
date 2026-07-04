@@ -7,13 +7,11 @@ interface IfProps {
 }
 
 const If: React.FC<IfProps> = ({ condition, style, children }) => {
-  return condition ? (
-    Array.isArray(children) ? (
-      <div style={style}>{children}</div>
-    ) : (
-      children
-    )
-  ) : null;
+  if (!condition) return null;
+  if (Array.isArray(children)) {
+    return <div style={style}>{children}</div>;
+  }
+  return <>{children}</>;
 };
 
 export default If;

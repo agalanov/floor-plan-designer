@@ -4,28 +4,28 @@ import graphCycles from './GraphCycles';
 import {List} from 'immutable';
 import { Point } from '../types/PointAsArray';
 
-export function calculateInnerCycles(verticesArray: Point[], edgesArray: number[][]) {
-  let innerCycles = new List();
+export function calculateInnerCycles(verticesArray: any, edgesArray: any) {
+  let innerCycles = List();
 
-  let graph = new Graph(verticesArray.length);
+  let graph: any = new Graph(verticesArray.length);
   
-  edgesArray.forEach(line => {
+  edgesArray.forEach((line: any) => {
     graph.addEdge(line[0], line[1]);
     graph.addEdge(line[1], line[0]);
   });
 
   graph.BCC();
 
-  let subgraphs = graph.subgraphs.filter(subgraph => subgraph.length >= 3);
+  let subgraphs = graph.subgraphs.filter((subgraph: any) => subgraph.length >= 3);
   let edgesOfSubgraphsArray = getEdgesOfSubgraphs(subgraphs, graph);
 
-  let edges: Point[] = [];
-  edgesOfSubgraphsArray.forEach(es => {
-    es.forEach(edge => edges.push(edge))
+  let edges: any[] = [];
+  edgesOfSubgraphsArray.forEach((es: any) => {
+    es.forEach((edge: any) => edges.push(edge))
   });
 
   let cycles = graphCycles(verticesArray, edges);
-  cycles.v_cycles.forEach(cycle => {
+  cycles.v_cycles.forEach((cycle: any) => {
     cycle.shift();
     innerCycles = innerCycles.push(cycle);
   });

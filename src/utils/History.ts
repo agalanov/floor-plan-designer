@@ -18,7 +18,7 @@ type ItemType = any;
  * @param item - новый элемент для добавления
  * @returns обновленная структура истории
  */
-export const historyPush = <T>(history: HistoryStructure<T>, item: T): HistoryStructure<T> => {
+export const historyPush = <T extends { hashCode: () => string }>(history: HistoryStructure<T>, item: T): HistoryStructure<T> => {
   if (history.last) {
     // Проверка на различие по хеш-коду
     if (history.last.hashCode() !== item.hashCode()) {

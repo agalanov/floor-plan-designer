@@ -4,12 +4,7 @@ import { List } from 'immutable';
 interface GridVerticalStreakProps {
   width: number;
   height: number;
-  grid: {
-    properties: {
-      get: (key: string) => any;
-      has: (key: string) => boolean;
-    };
-  };
+  grid: any;
 }
 
 const GridVerticalStreak: React.FC<GridVerticalStreakProps> = ({ width, height, grid }) => {

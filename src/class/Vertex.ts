@@ -12,26 +12,6 @@ import {
 } from '../types/Constants';
 import { Layer, Line, Group } from '../class/Export';
 
-// Define the state type according to your application state structure
-/* interface State {
-    scene: {
-        layers: Map<string, LayerType>;
-        // other properties of your state
-    };
-    snapMask: List<any>; // Define this properly based on your application's needs
-    mode: string;
-    draggingSupport?: Map<string, any>; // Customize based on your usage
-    activeSnapElement?: any; // Customize based on your usage
-    snapElements: List<any>; // Define this if necessary
-} */
-
-
-// Layer and Vertex type definitions
-interface LayerType {
-    vertices: Map<string, VertexModel>;
-    // other properties of Layer
-}
-
 class Vertex {
 
     static add(
@@ -39,20 +19,20 @@ class Vertex {
         layerID: string,
         x: number,
         y: number,
-        relatedPrototype: "x" | "y" | "misc" | "prototype" | "lines" | "areas" | "id" | "type" | "name" | "selected" | "properties" | "visible",
+        relatedPrototype: string,
         relatedID: string
     ): { updatedState: State; vertex: VertexModel } {
-
-        const vertices: List<VertexModel> | undefined = state.getIn(['scene', 'layers', layerID, 'vertices']) as List<VertexModel> | undefined;
+        const s: any = state;
+        const vertices: any = s.getIn(['scene', 'layers', layerID, 'vertices']);
 
         let vertex: VertexModel | undefined;
 
         if (vertices) {
-            vertex = vertices.find(vertex => GeometryUtils.samePoints(vertex, new VertexModel({x, y})));
+            vertex = vertices.find((v: any) => GeometryUtils.samePoints(v, new VertexModel({x, y})));
         }        
 
         if (vertex) {
-            vertex = vertex.update(relatedPrototype, related => {
+            vertex = (vertex as any).update(relatedPrototype, (related: any) => {
                 if (List.isList(related)) {
                   return related.push(relatedID);
                 }
@@ -75,7 +55,7 @@ class Vertex {
         state: State,
         layerID: string,
         vertexID: string,
-        vertexAttributes: Partial<VertexModel>
+        vertexAttributes: any
     ): { updatedState: State } {
         state = state.mergeIn(['scene', 'layers', layerID, 'vertices', vertexID], vertexAttributes);
 
@@ -89,7 +69,7 @@ class Vertex {
         elementPrototype: string,
         elementID: string
     ): { updatedState: State } {
-        state = state.updateIn(['scene', 'layers', layerID, 'vertices', vertexID, elementPrototype], list => {
+        state = state.updateIn(['scene', 'layers', layerID, 'vertices', vertexID, elementPrototype], (list: any) => {
             if (List.isList(list)) {
               return list.push(elementID);
             }
@@ -105,16 +85,16 @@ class Vertex {
         elementPrototype: string,
         elementID: string
     ): { updatedState: State } {
-        const elements: List<VertexModel> | undefined = state.getIn(['scene', 'layers', layerID, 'vertices', vertexID, elementPrototype]) as List<VertexModel> | undefined;
-        let elementIndex: number;
+        const s: any = state;
+        const elements: any = s.getIn(['scene', 'layers', layerID, 'vertices', vertexID, elementPrototype]);
+        let elementIndex: number = -1;
 
         if (elements) {
-            elementIndex = elements.find(el => el === elementID);
+            elementIndex = elements.findIndex((el: any) => el === elementID);
         }        
 
-        //let elementIndex = state.getIn(['scene', 'layers', layerID, 'vertices', vertexID, elementPrototype]).findIndex(el => el === elementID);
         if (elementIndex !== -1) {
-            state = state.updateIn(['scene', 'layers', layerID, 'vertices', vertexID, elementPrototype], list => list.remove(elementIndex));
+            state = state.updateIn(['scene', 'layers', layerID, 'vertices', vertexID, elementPrototype], (list: any) => list.remove(elementIndex));
         }
         return { updatedState: state };
     }
@@ -125,7 +105,7 @@ class Vertex {
         vertexID: string
     ): { updatedState: State } {
         state = state.setIn(['scene', 'layers', layerID, 'vertices', vertexID, 'selected'], true);
-        state = state.updateIn(['scene', 'layers', layerID, 'selected', 'vertices'], (elems) => { if (List.isList(elems)) { elems.push(vertexID) } });
+        state = state.updateIn(['scene', 'layers', layerID, 'selected', 'vertices'], (elems: any) => { if (List.isList(elems)) { return elems.push(vertexID); } return elems; });
 
         return { updatedState: state };
     }
@@ -136,7 +116,7 @@ class Vertex {
         vertexID: string
     ): { updatedState: State } {
         state = state.setIn(['scene', 'layers', layerID, 'vertices', vertexID, 'selected'], false);
-        state = state.updateIn(['scene', 'layers', layerID, 'selected', 'vertices'], elems => elems.filter(el => el.id !== vertexID));
+        state = state.updateIn(['scene', 'layers', layerID, 'selected', 'vertices'], (elems: any) => elems.filter((el: any) => el.id !== vertexID));
 
         return { updatedState: state };
     }
@@ -149,12 +129,13 @@ class Vertex {
         relatedID: string | null,
         forceRemove: boolean
     ): { updatedState: State } {
-        let vertex = state.getIn(['scene', 'layers', layerID, 'vertices', vertexID]);
+        const s: any = state;
+        let vertex = s.getIn(['scene', 'layers', layerID, 'vertices', vertexID]);
 
         if (vertex) {
             if (relatedPrototype && relatedID) {
-                vertex = vertex.update(relatedPrototype, related => {
-                    let index = related.findIndex(ID => relatedID === ID);
+                vertex = vertex.update(relatedPrototype, (related: any) => {
+                    let index = related.findIndex((ID: string) => relatedID === ID);
                     return related.delete(index);
                 });
             }
@@ -178,15 +159,16 @@ class Vertex {
         x: number,
         y: number
     ): { updatedState: State } {
-        let snapElements = SnapSceneUtils.sceneSnapElements(state.scene, new List(), state.snapMask);
+        const s: any = state;
+        let snapElements = SnapSceneUtils.sceneSnapElements(s.scene, List(), s.snapMask);
 
         state = state.merge({
             mode: MODE_DRAGGING_VERTEX,
-            snapElements,
+            snapElements: snapElements as any,
             draggingSupport: Map({
                 layerID,
                 vertexID,
-                previousMode: state.get('mode')
+                previousMode: s.get('mode')
             })
         });
 
@@ -198,11 +180,12 @@ class Vertex {
         x: number,
         y: number
     ): { updatedState: State } {
-        let { draggingSupport, snapElements, scene } = state;
+        const s: any = state;
+        let { draggingSupport, snapElements, scene } = s;
 
         let snap = null;
-        if (state.snapMask && !state.snapMask.isEmpty()) {
-            snap = SnapUtils.nearestSnap(snapElements, x, y, state.snapMask);
+        if (s.snapMask && !s.snapMask.isEmpty()) {
+            snap = SnapUtils.nearestSnap(snapElements, x, y, s.snapMask);
             if (snap) ({ x, y } = snap.point);
         }
 
@@ -221,43 +204,45 @@ class Vertex {
         x: number,
         y: number
     ): { updatedState: State } {
-        let { draggingSupport } = state;
+        const s: any = state;
+        let { draggingSupport } = s;
         let layerID = draggingSupport.get('layerID');
         let vertexID = draggingSupport.get('vertexID');
-        let lines = state.getIn(['scene', 'layers', layerID, 'vertices', vertexID, 'lines']);
+        let lines = s.getIn(['scene', 'layers', layerID, 'vertices', vertexID, 'lines']);
 
         if (lines) {
             state = lines.reduce(
                 (reducedState: State, lineID: string) => {
-                    if (!reducedState.getIn(['scene', 'layers', layerID, 'lines', lineID])) return reducedState;
+                    const rs: any = reducedState;
+                    if (!rs.getIn(['scene', 'layers', layerID, 'lines', lineID])) return reducedState;
 
-                    let v_id0 = reducedState.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices', 0]);
-                    let v_id1 = reducedState.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices', 1]);
+                    let v_id0 = rs.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices', 0]);
+                    let v_id1 = rs.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices', 1]);
                     let oldVertexID = v_id0 === vertexID ? v_id1 : v_id0;
 
-                    let oldVertex = reducedState.getIn(['scene', 'layers', layerID, 'vertices', oldVertexID]);
-                    let vertex = reducedState.getIn(['scene', 'layers', layerID, 'vertices', vertexID]);
+                    let oldVertex = rs.getIn(['scene', 'layers', layerID, 'vertices', oldVertexID]);
+                    let vertex = rs.getIn(['scene', 'layers', layerID, 'vertices', vertexID]);
 
                     let oldHoles: Array<{ hole: any, offsetPosition: any }> = [];
 
                     let orderedVertices = GeometryUtils.orderVertices([oldVertex, vertex]);
 
-                    let holes = reducedState
+                    let holes = rs
                         .getIn(['scene', 'layers', layerID, 'lines', lineID, 'holes'])
-                        .forEach(holeID => {
-                            let hole = reducedState.getIn(['scene', 'layers', layerID, 'holes', holeID]);
+                        .forEach((holeID: string) => {
+                            let hole = rs.getIn(['scene', 'layers', layerID, 'holes', holeID]);
                             let oldLineLength = GeometryUtils.pointsDistance(oldVertex.x, oldVertex.y, vertex.x, vertex.y);
-                            let offset = GeometryUtils.samePoints(orderedVertices[1], reducedState.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices', 1])) ? (1 - hole.offset) : hole.offset;
+                            let offset = GeometryUtils.samePoints(orderedVertices[1], rs.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices', 1])) ? (1 - hole.offset) : hole.offset;
                             let offsetPosition = GeometryUtils.extendLine(oldVertex.x, oldVertex.y, vertex.x, vertex.y, oldLineLength * offset);
 
                             oldHoles.push({ hole, offsetPosition });
                         });
 
-                    let lineType = reducedState.getIn(['scene', 'layers', layerID, 'lines', lineID, 'type']);
-                    let lineProps = reducedState.getIn(['scene', 'layers', layerID, 'lines', lineID, 'properties']);
-                    let lineGroups = reducedState
+                    let lineType = rs.getIn(['scene', 'layers', layerID, 'lines', lineID, 'type']);
+                    let lineProps = rs.getIn(['scene', 'layers', layerID, 'lines', lineID, 'properties']);
+                    let lineGroups = rs
                         .getIn(['scene', 'groups'])
-                        .filter(group => {
+                        .filter((group: any) => {
                             const lines = group.getIn(['elements', layerID, 'lines']);
                             return lines && lines.contains(lineID);
                         });
@@ -282,8 +267,8 @@ class Vertex {
                         reducedState = ret.updatedState;
 
                         // Re-add to old line's groups if present
-                        ret.lines.forEach(addedLine => {
-                            lineGroups.forEach(oldLineGroup => {
+                        ret.lines.forEach((addedLine: any) => {
+                            lineGroups.forEach((oldLineGroup: any) => {
                                 reducedState = Group.addElement(reducedState, oldLineGroup.id, layerID, 'lines', addedLine.id).updatedState;
                             });
                         });
@@ -301,7 +286,7 @@ class Vertex {
             mode: draggingSupport.get('previousMode'),
             draggingSupport: null,
             activeSnapElement: null,
-            snapElements: new List()
+            snapElements: List()
         });
 
         return { updatedState: state };

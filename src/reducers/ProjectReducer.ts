@@ -1,4 +1,4 @@
-import { List, Map, Iterable, Seq } from "immutable";
+import { List, Map, Seq } from "immutable";
 
 
 import { history } from '../utils/Export';
@@ -37,27 +37,11 @@ import {
   REMOVE_HORIZONTAL_GUIDE,
   REMOVE_VERTICAL_GUIDE,
   REMOVE_CIRCULAR_GUIDE
-} from '../constants';
+} from '../types/Constants';
 
 import { Project } from '../class/Export';
-//import { State, Action } from '../types'; // Предполагается, что вы определили типы State и Action.
 
-export interface State {
-  // Определите поля состояния, которые вам нужны
-  sceneHistory: any;
-  scene: Map<string, any>; // Replace 'any' with the appropriate type based on your application
-  // и предоположим, что state имеет методы merge и getIn
-  merge: (update: object) => State;
-  getIn: (path: string[]) => any;
-}
-
-export interface Action {
-  type: string;
-  [key: string]: any; // Для любых других свойств
-}
-
-
-const projectReducer = (state: State, action: Action): State => {
+const projectReducer = (state: any, action: any): any => {
   switch (action.type) {
     case NEW_PROJECT:
       return Project.newProject(state).updatedState;
@@ -81,23 +65,18 @@ const projectReducer = (state: State, action: Action): State => {
       return Project.unselectAll(state).updatedState;
 
     case SET_PROPERTIES:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.setProperties(state, state.getIn(['scene', 'selectedLayer']), action.properties).updatedState;
 
     case SET_ITEMS_ATTRIBUTES:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.setItemsAttributes(state, action.itemsAttributes).updatedState;
 
     case SET_LINES_ATTRIBUTES:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.setLinesAttributes(state, action.linesAttributes).updatedState;
 
     case SET_HOLES_ATTRIBUTES:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.setHolesAttributes(state, action.holesAttributes).updatedState;
 
     case REMOVE:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.remove(state).updatedState;
 
     case UNDO:
@@ -107,11 +86,9 @@ const projectReducer = (state: State, action: Action): State => {
       return Project.rollback(state).updatedState;
 
     case SET_PROJECT_PROPERTIES:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.setProjectProperties(state, action.properties).updatedState;
 
     case OPEN_PROJECT_CONFIGURATOR:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.openProjectConfigurator(state).updatedState;
 
     case INIT_CATALOG:
@@ -136,7 +113,6 @@ const projectReducer = (state: State, action: Action): State => {
       return Project.copyProperties(state, action.properties).updatedState;
 
     case PASTE_PROPERTIES:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.pasteProperties(state).updatedState;
 
     case PUSH_LAST_SELECTED_CATALOG_ELEMENT_TO_HISTORY:
@@ -149,7 +125,6 @@ const projectReducer = (state: State, action: Action): State => {
       return Project.setMode(state, action.mode).updatedState;
 
     case ADD_HORIZONTAL_GUIDE:
-      state = state.merge({ sceneHistory: history.historyPush(state.sceneHistory, state.scene) });
       return Project.addHorizontalGuide(state, action.coordinate).updatedState;
 
     case ADD_VERTICAL_GUIDE:

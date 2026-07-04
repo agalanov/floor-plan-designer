@@ -7,36 +7,7 @@ import {
   REMOVE_LAYER,
 } from '../types/Constants';
 
-// Определяем интерфейс состояния
-interface LayerState {
-  sceneHistory: any; // Замените `any` на конкретный тип, если известен
-  scene: any; // Также замените `any` на конкретный тип
-  // ... добавьте другие свойства состояния, если они есть
-}
-
-// Определяем интерфейс действия
-interface Action {
-  type: string;
-  name?: string; // необязательное поле для данного действия
-  layerID?: string; // необязательное поле для данного действия
-  altitude?: number; // необязательное поле для данного действия
-  properties?: any; // Замените `any` на конкретный тип, если известен
-}
-
-// Начальное состояние
-const initialState: LayerState = {
-  sceneHistory: [],
-  scene: {}, // Замените на конкретное начальное состояние
-  // ... добавьте другие свойства состояния
-};
-
-export default function sceneReducer(state: LayerState = initialState, action: Action): LayerState {
-  // Обновляем историю сцены
-  state = {
-    ...state,
-    sceneHistory: history.historyPush(state.sceneHistory, state.scene),
-  };
-
+export default function sceneReducer(state: any = {}, action: any): any {
   switch (action.type) {
     case ADD_LAYER:
       return Layer.create(state, action.name, action.altitude).updatedState;

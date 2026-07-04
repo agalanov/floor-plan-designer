@@ -1,4 +1,4 @@
-(node:32) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:18928) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Creating an optimized production build...
 Browserslist: browsers data (caniuse-lite) is 15 months old. Please run:
@@ -9,13 +9,13 @@ Browserslist: browsers data (caniuse-lite) is 15 months old. Please run:
   Why you should do it regularly: https://github.com/browserslist/update-db#readme
 Failed to compile.
 
-TS2339: Property 'map' does not exist on type 'unknown'.
-  [0m [90m 45 |[39m       state [33m=[39m [33mProject[39m[33m.[39msetAlterate(state)[33m.[39mupdatedState[33m;[39m
-   [90m 46 |[39m   
-  [31m[1m>[22m[39m[90m 47 |[39m       [36mconst[39m groups [33m=[39m state[33m.[39mgetIn([[32m'scene'[39m[33m,[39m [32m'groups'[39m])[33m.[39mmap(g [33m=>[39m g[33m.[39m[36mset[39m([32m'selected'[39m[33m,[39m [36mfalse[39m))[33m;[39m
-   [90m    |[39m                                                       [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
-   [90m 48 |[39m   
-   [90m 49 |[39m       state [33m=[39m state[33m.[39msetIn([[32m'scene'[39m[33m,[39m [32m'groups'[39m][33m,[39m groups)[33m.[39msetIn([[32m'scene'[39m[33m,[39m [32m'groups'[39m[33m,[39m groupID[33m,[39m [32m'selected'[39m][33m,[39m [36mtrue[39m)[33m;[39m
-   [90m 50 |[39m   [0m
+TS2739: Type '{ height: number; layers: any; selectedLayer: string; hashCode: () => string; }' is missing the following properties from type 'Scene': width, grids
+  [0m [90m 27 |[39m     [36mreturn[39m (
+   [90m 28 |[39m       [33m<[39m[33mg[39m[33m>[39m
+  [31m[1m>[22m[39m[90m 29 |[39m         [33m<[39m[33mGrids[39m scene[33m=[39m{scene} [33m/[39m[33m>[39m
+   [90m    |[39m                [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 30 |[39m         [33m<[39m[33mg[39m style[33m=[39m{{ pointerEvents[33m:[39m [32m'none'[39m }}[33m>[39m
+   [90m 31 |[39m           {layers[33m.[39mentrySeq()
+   [90m 32 |[39m             [33m.[39mfilter(([layerID[33m,[39m layer][33m:[39m [string[33m,[39m any]) [33m=>[39m {[0m
 
 

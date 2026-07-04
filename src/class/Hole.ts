@@ -1,13 +1,13 @@
 import { Map, List, fromJS, Map as ImmutableMap } from 'immutable';
 import { Layer, Group } from './Export';
 import { IDBroker, NameGenerator } from '../utils/Export';
-import { nearestSnap, addLineSegmentSnap } from '../utils/Snap';
+import { nearestSnap, addLineSegmentSnap } from '../utils/snap';
 import { MODE_IDLE, MODE_DRAWING_HOLE, MODE_DRAGGING_HOLE } from '../types/Constants';
 import { GeometryUtils } from '../utils/Export';
 import { State, Group as GroupModel } from '../models';
 
 interface HoleProperties {
-  [key: string]: any; // Define the structure of properties based on your requirements
+  [key: string]: any;
 }
 
 interface Hole {
@@ -20,20 +20,20 @@ interface Hole {
 }
 
 class HoleManager {
-  static create(state: State, layerID: string, type: string, lineID: string, offset: number, properties: HoleProperties) {
+  static create(state: State, layerID: string, type: string, lineID: string, offset: number, properties?: HoleProperties) {
     const holeID = IDBroker.acquireID();
 
     const hole: Hole = {
       id: holeID,
-      name: NameGenerator.generateName('holes', state.catalog.getIn(['elements', type, 'info', 'title'])),
+      name: NameGenerator.generateName('holes', (state as any).catalog.getIn(['elements', type, 'info', 'title'])),
       type,
       offset,
       line: lineID,
-      properties,
+      properties: properties || {},
     };
 
     state = state.setIn(['scene', 'layers', layerID, 'holes', holeID], hole);
-    state = state.updateIn(['scene', 'layers', layerID, 'lines', lineID, 'holes'], holes => (holes as List<string>).push(holeID));
+    state = state.updateIn(['scene', 'layers', layerID, 'lines', lineID, 'holes'], (holes: any) => (holes as List<string>).push(holeID));
 
     return { updatedState: state, hole };
   }
@@ -46,18 +46,19 @@ class HoleManager {
   }
 
   static remove(state: State, layerID: string, holeID: string) {
-    const hole = state.getIn(['scene', 'layers', layerID, 'holes', holeID]) as Hole;
+    const s: any = state;
+    const hole = s.getIn(['scene', 'layers', layerID, 'holes', holeID]) as Hole;
     state = this.unselect(state, layerID, holeID).updatedState;
     state = Layer.removeElement(state, layerID, 'holes', holeID).updatedState;
 
-    state = state.updateIn(['scene', 'layers', layerID, 'lines', hole.line, 'holes'], holes => {
-      const index = (holes as List<string>).findIndex(ID => holeID === ID);
+    state = state.updateIn(['scene', 'layers', layerID, 'lines', hole.line, 'holes'], (holes: any) => {
+      const index = (holes as List<string>).findIndex((ID: string) => holeID === ID);
       return index !== -1 ? (holes as List<string>).remove(index) : holes;
     });
 
-    const groups = state.getIn(['scene', 'groups']) as Map<string, GroupModel>;
+    const groups = s.getIn(['scene', 'groups']) as Map<string, GroupModel>;
     if (groups) {
-      groups.forEach(group => {
+      groups.forEach((group: any) => {
         state = Group.removeElement(state, group.id, layerID, 'holes', holeID).updatedState; 
       });
     }
@@ -71,8 +72,9 @@ class HoleManager {
   }
 
   static selectToolDrawingHole(state: State, sceneComponentType: string) {
-    const snapElements = List().withMutations((mutableList) => {
-      const { lines, vertices } = state.getIn(['scene', 'layers', state.scene.selectedLayer]);
+    const s: any = state;
+    const snapElements = List().withMutations((mutableList: any) => {
+      const { lines, vertices } = s.getIn(['scene', 'layers', s.scene.selectedLayer]);
       lines.forEach((line: any) => {
         const { x: x1, y: y1 } = vertices.get(line.vertices.get(0));
         const { x: x2, y: y2 } = vertices.get(line.vertices.get(1));
@@ -83,7 +85,7 @@ class HoleManager {
 
     state = state.merge({
       mode: MODE_DRAWING_HOLE,
-      snapElements,
+      snapElements: snapElements as any,
       drawingSupport: ImmutableMap({
         type: sceneComponentType,
       })
@@ -93,26 +95,27 @@ class HoleManager {
   }
 
   static updateDrawingHole(state: State, layerID: string, x: number, y: number) {
-    const catalog = state.catalog;
+    const s: any = state;
+    const catalog = s.catalog;
     
     // Calculate snap and overwrite coords if needed
-    const snap = nearestSnap(state.snapElements, x, y, state.snapMask.merge({ SNAP_SEGMENT: true }));
+    const snap = nearestSnap(s.snapElements, x, y, s.snapMask.merge({ SNAP_SEGMENT: true }));
     if (snap) {
       ({ x, y } = snap.point);
     }
 
-    const selectedHole = state.getIn(['scene', 'layers', layerID, 'selected', 'holes']).first() as string;
+    const selectedHole = s.getIn(['scene', 'layers', layerID, 'selected', 'holes']).first() as string;
 
     if (snap) {
       const lineID = snap.snap.related.get(0);
-      const vertices = state.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices']);
-      const { x: x1, y: y1 } = state.getIn(['scene', 'layers', layerID, 'vertices', vertices.get(0)]);
-      const { x: x2, y: y2 } = state.getIn(['scene', 'layers', layerID, 'vertices', vertices.get(1)]);
+      const vertices = s.getIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices']);
+      const { x: x1, y: y1 } = s.getIn(['scene', 'layers', layerID, 'vertices', vertices.get(0)]);
+      const { x: x2, y: y2 } = s.getIn(['scene', 'layers', layerID, 'vertices', vertices.get(1)]);
 
       // Calculate min and max vertices on this line segment
-      const minVertex = GeometryUtils.minVertex({ x: x1, y: y1 }, { x: x2, y: y2 });
-      const maxVertex = GeometryUtils.maxVertex({ x: x1, y: y1 }, { x: x2, y: y2 });
-      const width = catalog.factoryElement(state.drawingSupport.get('type')).properties.getIn(['width', 'length']);
+      const minVertex = GeometryUtils.minVertex({ x: x1, y: y1 } as any, { x: x2, y: y2 } as any);
+      const maxVertex = GeometryUtils.maxVertex({ x: x1, y: y1 } as any, { x: x2, y: y2 } as any);
+      const width = catalog.factoryElement(s.drawingSupport.get('type')).properties.getIn(['width', 'length']);
 
       // Calculate min and max possible coordinates for the hole on the line
       const lineLength = GeometryUtils.pointsDistance(x1, y1, x2, y2);
@@ -157,23 +160,23 @@ class HoleManager {
         state = state.mergeIn(['scene', 'layers', layerID, 'holes', selectedHole], { offset, line: lineID });
 
         // Remove from the old line if present
-        const index = state.getIn(['scene', 'layers', layerID, 'lines']).findEntry(line => {
+        const index = s.getIn(['scene', 'layers', layerID, 'lines']).findEntry((line: any) => {
           return line.id !== lineID && line.get('holes').contains(selectedHole);
         });
 
         if (index) {
-          const removed = index[1].get('holes').filter(hl => hl !== selectedHole);
+          const removed = index[1].get('holes').filter((hl: string) => hl !== selectedHole);
           state = state.setIn(['scene', 'layers', layerID, 'lines', index[0], 'holes'], removed);
         }
 
         // Add to line
-        const lineHoles = state.getIn(['scene', 'layers', layerID, 'lines', lineID, 'holes']);
+        const lineHoles = s.getIn(['scene', 'layers', layerID, 'lines', lineID, 'holes']);
         if (!lineHoles.contains(selectedHole)) {
           state = state.setIn(['scene', 'layers', layerID, 'lines', lineID, 'holes'], lineHoles.push(selectedHole));
         }
       } else if (!selectedHole && snap) {
         // If hole does not exist, create it
-        const { updatedState: stateH, hole } = this.create(state, layerID, state.drawingSupport.get('type'), lineID, offset);
+        const { updatedState: stateH, hole } = this.create(state, layerID, s.drawingSupport.get('type'), lineID, offset);
         state = HoleManager.select(stateH, layerID, hole.id).updatedState;
       }
     }
@@ -189,11 +192,9 @@ class HoleManager {
     return { updatedState: state };
   }
 
-  // ... The remainder of the methods should follow the same structure,
-  // take note to maintain the typing consistency throughout the class.
-
   static beginDraggingHole(state: State, layerID: string, holeID: string, x: number, y: number) {
-    const layer = state.getIn(['scene', 'layers', layerID]);
+    const s: any = state;
+    const layer = s.getIn(['scene', 'layers', layerID]);
     const hole = layer.getIn(['holes', holeID]) as Hole;
     const line = layer.getIn(['lines', hole.line]);
     const v0 = layer.getIn(['vertices', line.vertices.get(0)]);
@@ -203,7 +204,7 @@ class HoleManager {
 
     state = state.merge({
       mode: MODE_DRAGGING_HOLE,
-      snapElements,
+      snapElements: snapElements as any,
       draggingSupport: ImmutableMap({
         layerID,
         holeID,
@@ -216,14 +217,15 @@ class HoleManager {
   }
 
   static updateDraggingHole(state: State, x: number, y: number) {
-    const snap = nearestSnap(state.snapElements, x, y, state.snapMask.merge({ SNAP_SEGMENT: true }));
-    if (!snap) return state;
+    const s: any = state;
+    const snap = nearestSnap(s.snapElements, x, y, s.snapMask.merge({ SNAP_SEGMENT: true }));
+    if (!snap) return { updatedState: state };
 
-    const { draggingSupport } = state;
+    const { draggingSupport } = s;
     const layerID = draggingSupport.get('layerID');
     const holeID = draggingSupport.get('holeID');
 
-    const layer = state.getIn(['scene', 'layers', layerID]);
+    const layer = s.getIn(['scene', 'layers', layerID]);
     const hole = layer.getIn(['holes', holeID]) as Hole;
     const line = layer.getIn(['lines', hole.line]);
     
@@ -284,10 +286,7 @@ class HoleManager {
       offset = GeometryUtils.pointPositionOnLineSegment(minVertex.x, minVertex.y, maxVertex.x, maxVertex.y, x, y);
     }
 
-    hole = hole.set('offset', offset);
-    state = state.merge({
-      scene: state.scene.mergeIn(['layers', layerID, 'holes', holeID], hole),
-    });
+    state = state.setIn(['scene', 'layers', layerID, 'holes', holeID, 'offset'], offset);
 
     return { updatedState: state };
   }
@@ -332,15 +331,14 @@ class HoleManager {
     delete hAttr['offsetB'];
     delete hAttr['offset'];
 
-    const misc = new Map({ _unitA: offsetA._unit, _unitB: offsetB._unit });
+    const misc = ImmutableMap({ _unitA: offsetA._unit, _unitB: offsetB._unit });
 
     state = state
       .mergeIn(['scene', 'layers', layerID, 'holes', holeID], fromJS(hAttr))
-      .mergeDeepIn(['scene', 'layers', layerID, 'holes', holeID], new Map({ offset, misc }));
+      .mergeDeepIn(['scene', 'layers', layerID, 'holes', holeID], ImmutableMap({ offset, misc }));
 
     return { updatedState: state };
   }
 }
 
 export default HoleManager
-

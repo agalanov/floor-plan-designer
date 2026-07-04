@@ -44,7 +44,7 @@ reportWebVitals();
 /*************************************************************************
  ****************************** DEBUG ************************************
  *************************************************************************/
- const Metior: any = window.Metior || {};
+ const Metior: any = (window as any).Metior || {};
  // react-addons-perf несовместим с React 18, отключено
  // Metior.ReactPerf = require('react-addons-perf');
  Metior.store = store;

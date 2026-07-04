@@ -5,40 +5,7 @@ import {
   } from '../types/Constants';
   import { Vertex } from '../class/Export';
   
-  // Определяем типы для действий
-  interface BeginDraggingVertexAction {
-    type: typeof BEGIN_DRAGGING_VERTEX;
-    layerID: string;  // assuming layerID is a string
-    vertexID: string; // assuming vertexID is a string
-    x: number;
-    y: number;
-  }
-  
-  interface UpdateDraggingVertexAction {
-    type: typeof UPDATE_DRAGGING_VERTEX;
-    x: number;
-    y: number;
-  }
-  
-  interface EndDraggingVertexAction {
-    type: typeof END_DRAGGING_VERTEX;
-    x: number;
-    y: number;
-  }
-  
-  // Объединяем типы действий
-  type Action =
-    | BeginDraggingVertexAction
-    | UpdateDraggingVertexAction
-    | EndDraggingVertexAction;
-  
-  // Определяем тип состояния
-  interface State {
-    // Определите тут структуру вашего состояния
-  }
-  
-  // Функция редьюсера
-  const vertexReducer = (state: State, action: Action): State => {
+  const vertexReducer = (state: any, action: any): any => {
     switch (action.type) {
       case BEGIN_DRAGGING_VERTEX:
         return Vertex.beginDraggingVertex(state, action.layerID, action.vertexID, action.x, action.y).updatedState;
@@ -55,4 +22,3 @@ import {
   };
   
   export default vertexReducer;
-  

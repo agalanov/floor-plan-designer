@@ -1,14 +1,22 @@
 import React, { Component } from 'react';
-import { Layer, Grids } from './export';
+import Layer from './Layer';
+import Grids from './grids/Grids';
+import { Map } from 'immutable';
 
 interface SceneProps {
   scene: {
+    width: number;
     height: number;
-    layers: any; // Замените на конкретный тип, если знаете его
+    layers: Map<string, any>;
     selectedLayer: string;
-    hashCode: () => string; // Методы, которые должен иметь объект scene
+    grids: Map<string, any>;
+    hashCode: () => string;
+    guides?: {
+      horizontal?: Map<string, any>;
+      vertical?: Map<string, any>;
+    };
   };
-  catalog: any; // Замените на конкретный тип, если знаете его
+  catalog?: any;
 }
 
 interface SceneState {}

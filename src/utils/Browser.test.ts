@@ -9,10 +9,11 @@ it('should create a file with the user-specified filename when prompted', () => 
   const mockRemoveChild = jest.spyOn(document.body, 'removeChild');
   const mockCreateObjectURL = jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test-url');
 
-  const mockAnchor = {
+  const mockAnchor: any = {
     setAttribute: jest.fn(),
     click: jest.fn(),
     style: {},
+    href: '',
   };
   mockCreateElement.mockReturnValue(mockAnchor as any);
 
@@ -106,7 +107,7 @@ it('should create a Blob with the correct MIME type for JSON data', () => {
   browserDownload(testJson);
 
   expect(mockCreateObjectURL).toHaveBeenCalledWith(expect.any(Blob));
-  const blobArg = mockCreateObjectURL.mock.calls[0][0];
+  const blobArg: any = mockCreateObjectURL.mock.calls[0][0];
   expect(blobArg).toBeInstanceOf(Blob);
   expect(blobArg.type).toBe('application/json');
 
@@ -138,7 +139,7 @@ it('should create and trigger a hidden download link in the DOM', () => {
   expect(mockCreateElement).toHaveBeenCalledWith('a');
   expect(mockAnchor.setAttribute).toHaveBeenCalledWith('download', 'test-file.json');
   expect(mockAnchor.href).toBe('blob:test-url');
-  expect(mockAnchor.style.display).toBe('none');
+  expect((mockAnchor.style as any).display).toBe('none');
   expect(mockAppendChild).toHaveBeenCalledWith(mockAnchor);
   expect(mockAnchor.click).toHaveBeenCalled();
   expect(mockRemoveChild).toHaveBeenCalledWith(mockAnchor);

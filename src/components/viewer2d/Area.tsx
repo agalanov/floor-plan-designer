@@ -16,29 +16,10 @@ const STYLE_TEXT: React.CSSProperties = {
 };
 
 interface AreaProps {
-  layer: {
-    id: string;
-    vertices: {
-      get: (id: number) => { x: number; y: number };
-    };
-    areas: {
-      get: (id: number) => { vertices: { toArray: () => number[] } };
-    };
-  };
-  area: {
-    id: number;
-    type: string;
-    selected: boolean;
-    vertices: {
-      toArray: () => number[];
-    };
-    holes: number[];
-  };
-  catalog: {
-    getElement: (type: string) => {
-      render2D: (area: any, layer: any) => JSX.Element;
-    };
-  };
+  layer?: any;
+  area?: any;
+  catalog?: any;
+  vertices?: any;
 }
 
 const Area: React.FC<AreaProps> = ({ layer, area, catalog }) => {

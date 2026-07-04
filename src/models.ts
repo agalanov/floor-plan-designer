@@ -1,6 +1,6 @@
 import { Record, List, Map, fromJS } from 'immutable';
 import { MODE_IDLE } from './types/Constants';
-import { SNAP_MASK } from './utils/Snap';
+import { SNAP_MASK } from './utils/snap';
 
 // Define interfaces to describe the structure of input data
 interface GridProperties {
@@ -373,12 +373,12 @@ export class Catalog extends Record({
 
   factoryElement(type: string, options?: any, initialProperties?: Map<string, any>) {
     if (!this.elements.has(type)) {
-      let catList = this.elements.map(element => element.name).toArray();
+      let catList = this.elements.map((element: any) => element.name).toArray();
       throw new Error(`Element ${type} does not exist in catalog ${catList}`);
     }
 
-    let element = this.elements.get(type);
-    let properties = element.properties.map((value, key) => initialProperties && initialProperties.has(key) ? initialProperties.get(key) : value.get('defaultValue'));
+    let element: any = this.elements.get(type);
+    let properties = element.properties.map((value: any, key: any) => initialProperties && initialProperties.has(key) ? initialProperties.get(key) : value.get('defaultValue'));
 
     switch (element.prototype) {
       case 'lines':

@@ -9,7 +9,7 @@ export { objectsMap } from './objects-utils';
 export * as GeometryUtils from './Geometry';
 export * as MathUtils from './Math';
 
-export * as SnapUtils from './Snap';
+export * as SnapUtils from './snap';
 export * as SnapSceneUtils from './snap-scene';
 
 export * as GraphInnerCycles from './GraphInnerCycles';

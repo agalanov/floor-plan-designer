@@ -4,7 +4,6 @@ import useDimensions from 'react-use-dimensions';
 import Layout from './Layout';
 
 // Импорт типов и actions
-import type { RootState } from '../reducers';
 import * as projectActions from '../actions/ProjectActions';
 import * as viewer2dActions from '../actions/Viewer2dActions';
 import * as editingActions from '../actions/EditingActions';
@@ -13,7 +12,7 @@ const App: React.FC = () => {
   const dispatch = useDispatch();
 
   // Получение состояния
-  const state = useSelector((state: RootState) => state);
+  const state = useSelector((state: any) => state);
 
   // Используем хук для измерения размеров контейнера
   const [ref, { width: containerWidth, height: containerHeight }] = useDimensions();

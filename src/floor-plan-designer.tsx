@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 
 import Translator from './translator/translator';
 import Catalog from './catalog/catalog';
-import actions from './actions/export';
+import actions from './actions/Export';
 import { objectsMap } from './utils/objects-utils';
 
 import {
@@ -69,6 +69,18 @@ class FloorPlanDesigner extends Component<FloorPlanDesignerProps, FloorPlanDesig
   // Для доступа к store через контекст
   static contextType?: Context<any> = React.createContext<any>(null);
 
+  static defaultProps: DefaultProps = {
+    translator: new Translator(),
+    catalog: new Catalog(),
+    plugins: [],
+    allowProjectFileSupport: true,
+    softwareSignature: `Floor-Plan-Designer ${VERSION}`,
+    toolbarButtons: [],
+    sidebarComponents: [],
+    footerbarComponents: [],
+    customContents: {},
+  };
+
   getChildContext() {
     // Передача actions, translator, catalog через context
     const actionsMap = objectsMap(actions, actionNamespace => this.props[actionNamespace]);
@@ -80,8 +92,7 @@ class FloorPlanDesigner extends Component<FloorPlanDesignerProps, FloorPlanDesig
   }
 
   componentWillMount() {
-    const store = this.context; // Или через contextType
-    const { store: storeFromContext } = this.context || {};
+    const storeFromContext = (this.context as any)?.store;
     const { projectActions, catalog, plugins } = this.props;
     if (plugins && storeFromContext) {
       plugins.forEach(plugin => plugin(storeFromContext, this.props.stateExtractor));
@@ -113,33 +124,20 @@ class FloorPlanDesigner extends Component<FloorPlanDesignerProps, FloorPlanDesig
     return (
       <div style={{ ...wrapperStyle, height }}>
         <Toolbar width={toolbarW} height={toolbarH} state={extractedState} {...restProps} />
-        <Content
-          width={contentW}
-          height={contentH}
-          state={extractedState}
-          {...restProps}
-          onWheel={(event) => event.preventDefault()}
-        />
+        <div onWheel={(event) => event.preventDefault()}>
+          <Content
+            width={contentW}
+            height={contentH}
+            state={extractedState}
+            {...restProps}
+          />
+        </div>
         <Sidebar width={sidebarW} height={sidebarH} state={extractedState} {...restProps} />
         <FooterBar width={width} height={footerBarH} state={extractedState} {...restProps} />
       </div>
     );
   }
 }
-
-// Строгая типизация PropTypes заменяется интерфейсами:
-
-FloorPlanDesigner.defaultProps = {
-  translator: new Translator(),
-  catalog: new Catalog(),
-  plugins: [],
-  allowProjectFileSupport: true,
-  softwareSignature: `Floor-Plan-Designer ${VERSION}`,
-  toolbarButtons: [],
-  sidebarComponents: [],
-  footerbarComponents: [],
-  customContents: {},
-};
 
 // Типы для defaultProps
 interface DefaultProps {

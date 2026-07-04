@@ -28,13 +28,9 @@ interface Vertex {
 }
 
 interface LineProps {
-  line: {
-    vertices: Array<number>;
-    holes: Array<number>;
-    selected?: boolean;
-  };
-  vertices: Map<number, Vertex>;
-  holes: Map<number, Hole>;
+  line: any;
+  vertices: any;
+  holes: any;
 }
 
 const Line: React.FC<LineProps> = ({ line, vertices, holes }) => {
