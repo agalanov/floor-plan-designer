@@ -34,17 +34,41 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ width, height, state, ...restProps }) => {
-  const toolbarH = 50;
-  const footerBarH = 30;
-  const sidebarW = 300;
-  const sidebarH = height - toolbarH;
+  const toolbarW = 48;        // вертикальный тулбар слева
+  const sidebarW = 300;       // панель свойств справа
+  const footerBarH = 28;      // строка состояния внизу
+
+  const contentW = width - toolbarW - sidebarW;
+  const contentH = height - footerBarH;
 
   return (
-    <div style={{ display: 'grid', gridTemplateRows: `${toolbarH}px 1fr ${footerBarH}px`, gridTemplateColumns: `1fr ${sidebarW}px`, height: '100%' }}>
-      <Toolbar width={width - sidebarW} height={toolbarH} state={state} {...restProps} />
-      <Content width={width - sidebarW} height={height - toolbarH - footerBarH} state={state} {...restProps} />
+    <div
+      className="layout-root"
+      style={{
+        width,
+        height,
+        display: 'grid',
+        gridTemplateColumns: `${toolbarW}px 1fr ${sidebarW}px`,
+        gridTemplateRows: `1fr ${footerBarH}px`,
+        gridTemplateAreas: `
+          "toolbar content sidebar"
+          "footer  footer  footer"
+        `,
+        overflow: 'hidden',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      }}
+    >
+      {/* Панель инструментов — слева, вертикальная */}
+      <Toolbar width={toolbarW} height={contentH} state={state} {...restProps} />
+
+      {/* Основная область — canvas */}
+      <Content width={contentW} height={contentH} state={state} {...restProps} />
+
+      {/* Панель свойств — справа */}
+      <Sidebar width={sidebarW} height={contentH} state={state} {...restProps} />
+
+      {/* Строка состояния — внизу на всю ширину */}
       <FooterBar width={width} height={footerBarH} state={state} {...restProps} />
-      <Sidebar width={sidebarW} height={sidebarH} state={state} {...restProps} />
     </div>
   );
 };
