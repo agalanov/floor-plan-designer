@@ -5,18 +5,17 @@ import { Map } from 'immutable';
 
 // Define the types for the props
 interface LayerProps {
-  layer: {
-    lines: Map<string, any>;
-    areas: Map<string, any>;
-    vertices: any;
-    holes: any;
-  };
+  layer: Map<string, any>;
   scene?: any;
   catalog?: any;
 }
 
 const Layer: React.FC<LayerProps> = ({ layer, scene, catalog }) => {
-  const { lines, areas, vertices, holes } = layer;
+  // layer — Immutable Map, используем .get() для доступа к полям
+  const lines: Map<string, any> = (layer as any).get('lines') || Map();
+  const areas: Map<string, any> = (layer as any).get('areas') || Map();
+  const vertices: Map<string, any> = (layer as any).get('vertices') || Map();
+  const holes: Map<string, any> = (layer as any).get('holes') || Map();
 
   return (
     <g>

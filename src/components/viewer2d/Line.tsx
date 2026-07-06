@@ -21,8 +21,9 @@ const Line: React.FC<LineProps> = ({ line, vertices, holes, layer, scene, catalo
   if (catalog && catalog.getElement && line.type && catalog.hasElement(line.type)) {
     const elementDef = catalog.getElement(line.type);
     if (elementDef.render2D) {
-      // Создаем объект layer с vertices для render2D
-      const layerForRender = layer || { vertices, holes };
+      // Создаем объект layer с vertices (Immutable Map) для render2D
+      // render2D ожидает layer.vertices.get(id) — Immutable Map
+      const layerForRender = { vertices, holes };
       const rendered = elementDef.render2D(line, layerForRender, scene);
       return (
         <g

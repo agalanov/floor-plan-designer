@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import useDimensions from 'react-use-dimensions';
@@ -31,6 +31,12 @@ const App: React.FC = () => {
 
   // Флаг для однократной инициализации каталога
   const catalogInitialized = useRef(false);
+  // Экземпляр Catalog (JS-класс) для передачи в Viewer2D, создаётся лениво при первом рендере
+  const [catalogJs, setCatalogJs] = useState<any>(() => {
+    const catalog = new Catalog();
+    registerElements(catalog);
+    return catalog;
+  });
 
   // Биндим все actions через bindActionCreators, чтобы они автоматически диспатчились
   const boundActions = React.useMemo(() => {
@@ -53,16 +59,10 @@ const App: React.FC = () => {
     if (!catalogInitialized.current) {
       catalogInitialized.current = true;
 
-      // Создаём экземпляр Catalog (JS-класс из catalog/catalog.js)
-      const catalog = new Catalog();
-
-      // Регистрируем стандартные элементы (стена, область и т.д.)
-      registerElements(catalog);
-
       // Отправляем каталог в Redux store через action
-      dispatch(projectActions.initCatalog(catalog));
+      dispatch(projectActions.initCatalog(catalogJs));
     }
-  }, [dispatch]);
+  }, [dispatch, catalogJs]);
 
   return (
     <div ref={ref} style={{ width: '100%', height: '100%' }}>
@@ -71,6 +71,7 @@ const App: React.FC = () => {
         height={containerHeight}
         {...boundActions}
         state={state}
+        catalog={catalogJs}
       />
     </div>
   );
