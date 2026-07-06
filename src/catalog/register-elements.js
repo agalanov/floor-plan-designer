@@ -21,11 +21,14 @@ export default function registerElements(catalog, textures = {}) {
   catalog.registerElement(wallElement);
 
   // Register Area element
-  const areaElement = AreaFactory('area', {
-    title: 'Область',
-    tag: 'area',
-    description: 'Область/помещение',
-    image: ''
+  const areaElement = AreaFactory({
+    name: 'area',
+    info: {
+      title: 'Область',
+      tag: 'area',
+      description: 'Область/помещение',
+      image: ''
+    }
   });
 
   catalog.registerElement(areaElement);

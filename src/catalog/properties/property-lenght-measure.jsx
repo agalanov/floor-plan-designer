@@ -4,7 +4,7 @@ import {UNITS_LENGTH, UNIT_CENTIMETER} from './../../constants';
 import convert from 'convert-units';
 import { FormLabel, FormNumberInput, FormSelect } from '../../components/style/export';
 import {Map} from 'immutable';
-import {toFixedFloat} from '../../utils/math';
+import {toFixedFloat} from '../../utils/Math';
 import PropertyStyle from './shared-property-style';
 
 const internalTableStyle = {borderCollapse: 'collapse'};

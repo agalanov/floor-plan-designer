@@ -1,7 +1,7 @@
 import React from 'react';
 import { buildWall, updatedWall } from './wall-factory-3d';
 import * as SharedStyle from '../../shared-style';
-import * as Geometry from '../../utils/geometry';
+import * as Geometry from '../../utils/Geometry';
 import Translator from '../../translator/translator';
 
 const epsilon = 20;

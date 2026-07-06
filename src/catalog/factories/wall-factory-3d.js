@@ -9,7 +9,7 @@ import {
 } from 'three';
 
 import ThreeBSP from '../../utils/threeCSG.es6';
-import {verticesDistance} from '../../utils/geometry';
+import {verticesDistance} from '../../utils/Geometry';
 import * as SharedStyle from '../../shared-style';
 
 const halfPI = Math.PI / 2;

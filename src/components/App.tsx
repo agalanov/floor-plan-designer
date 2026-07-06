@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import useDimensions from 'react-use-dimensions';
@@ -16,6 +16,10 @@ import * as areaActions from '../actions/AreaActions';
 import * as sceneActions from '../actions/SceneActions';
 import * as groupsActions from '../actions/GroupsActions';
 
+// Импорт для инициализации каталога элементов
+import Catalog from '../catalog/catalog';
+import registerElements from '../catalog/register-elements';
+
 const App: React.FC = () => {
   const dispatch = useDispatch();
 
@@ -24,6 +28,9 @@ const App: React.FC = () => {
 
   // Используем хук для измерения размеров контейнера
   const [ref, { width: containerWidth, height: containerHeight }] = useDimensions();
+
+  // Флаг для однократной инициализации каталога
+  const catalogInitialized = useRef(false);
 
   // Биндим все actions через bindActionCreators, чтобы они автоматически диспатчились
   const boundActions = React.useMemo(() => {
@@ -39,6 +46,22 @@ const App: React.FC = () => {
       sceneActions: bindActionCreators(sceneActions as any, dispatch),
       groupsActions: bindActionCreators(groupsActions as any, dispatch),
     };
+  }, [dispatch]);
+
+  // Инициализация каталога элементов при первом рендере
+  useEffect(() => {
+    if (!catalogInitialized.current) {
+      catalogInitialized.current = true;
+
+      // Создаём экземпляр Catalog (JS-класс из catalog/catalog.js)
+      const catalog = new Catalog();
+
+      // Регистрируем стандартные элементы (стена, область и т.д.)
+      registerElements(catalog);
+
+      // Отправляем каталог в Redux store через action
+      dispatch(projectActions.initCatalog(catalog));
+    }
   }, [dispatch]);
 
   return (

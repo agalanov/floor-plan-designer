@@ -14,7 +14,6 @@ import {
   DoubleSide,
   Material,
   BufferGeometry,
-  Face,
   Vector3,
   MeshStandardMaterial,
   Color,
