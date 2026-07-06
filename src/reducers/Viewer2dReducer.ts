@@ -7,30 +7,27 @@ import {
     MODE_2D_ZOOM_IN,
     MODE_2D_ZOOM_OUT
   } from '../types/Constants';
-  import { fromJS, Map } from 'immutable';
+  import { Map, is } from 'immutable';
   
   // Define the action types
-  type Action = 
+  type Action =
     | { type: typeof UPDATE_2D_CAMERA; value: any }
     | { type: typeof SELECT_TOOL_PAN }
     | { type: typeof SELECT_TOOL_ZOOM_IN }
     | { type: typeof SELECT_TOOL_ZOOM_OUT };
   
-  // Define the state type
-  interface Viewer2dState extends Map<string, any> {}
-  
-  const initialState: Viewer2dState = fromJS({
-    mode: null,
-    viewer2d: {
-      state: {}
-    }
-  });
-  
-  // The reducer function
-  export default function Viewer2dReducer(state: Viewer2dState = initialState, action: Action): Viewer2dState {
+  // The reducer function - работает с полным State (Immutable Record)
+  export default function Viewer2dReducer(state: any, action: Action): any {
     switch (action.type) {
-      case UPDATE_2D_CAMERA:
-        return state.merge({viewer2D: action.value});
+      case UPDATE_2D_CAMERA: {
+        const newViewer2D = Map(action.value);
+        const oldViewer2D = state.get('viewer2D');
+        // Предотвращаем бесконечный цикл: если значение не изменилось, возвращаем тот же state
+        if (oldViewer2D && is(oldViewer2D, newViewer2D)) {
+          return state;
+        }
+        return state.set('viewer2D', newViewer2D);
+      }
   
       case SELECT_TOOL_PAN:
         return state.set('mode', MODE_2D_PAN);
@@ -42,7 +39,7 @@ import {
         return state.set('mode', MODE_2D_ZOOM_OUT);
       
       default:
-        return state; // Return unchanged state for unknown actions
+        return state;
     }
   }
   

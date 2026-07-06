@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 
 import Translator from './translator/translator';
 import Catalog from './catalog/catalog';
+import registerElements from './catalog/register-elements';
 import actions from './actions/Export';
 import { objectsMap } from './utils/objects-utils';
 
@@ -98,6 +99,8 @@ class FloorPlanDesigner extends Component<FloorPlanDesignerProps, FloorPlanDesig
       plugins.forEach(plugin => plugin(storeFromContext, this.props.stateExtractor));
     }
     if (projectActions) {
+      // Регистрируем элементы в каталоге перед инициализацией
+      registerElements(catalog);
       projectActions.initCatalog(catalog);
     }
   }

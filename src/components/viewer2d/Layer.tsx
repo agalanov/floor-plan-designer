@@ -24,7 +24,7 @@ const Layer: React.FC<LayerProps> = ({ layer, scene, catalog }) => {
         <Area key={areaID} area={area} vertices={vertices} />
       ))}
       {Array.from(lines.entries()).map(([lineID, line]) => (
-        <Line key={lineID} line={line} vertices={vertices} holes={holes} />
+        <Line key={lineID} line={line} vertices={vertices} holes={holes} layer={layer} scene={scene} catalog={catalog} />
       ))}
     </g>
   );

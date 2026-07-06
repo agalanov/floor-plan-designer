@@ -6,36 +6,43 @@ const STYLE_HOLE_BASE = { stroke: "black", strokeWidth: "3px" };
 
 const { pow, sqrt, asin, PI } = Math;
 
-// Function to calculate the distance between two points
-function twoPointsDistance(x1: number, y1: number, x2: number, y2: number) {
-  return sqrt(pow((x2 - x1), 2) + pow((y2 - y1), 2));
-}
-
-// Function to calculate the angle between two points
-function angleBetweenTwoPoints(distance: number, y1: number, y2: number) {
-  return asin((y1 - y2) / distance);
-}
-
 // Define the types for the props
-interface Hole {
-  offset: number;
-  width: number;
-}
-
-interface Vertex {
-  x: number;
-  y: number;
-}
-
 interface LineProps {
   line: any;
   vertices: any;
   holes: any;
+  layer?: any;
+  scene?: any;
+  catalog?: any;
 }
 
-const Line: React.FC<LineProps> = ({ line, vertices, holes }) => {
+const Line: React.FC<LineProps> = ({ line, vertices, holes, layer, scene, catalog }) => {
+  // Если есть каталог и элемент имеет render2D, используем его
+  if (catalog && catalog.getElement && line.type && catalog.hasElement(line.type)) {
+    const elementDef = catalog.getElement(line.type);
+    if (elementDef.render2D) {
+      // Создаем объект layer с vertices для render2D
+      const layerForRender = layer || { vertices, holes };
+      const rendered = elementDef.render2D(line, layerForRender, scene);
+      return (
+        <g
+          data-element-root
+          data-prototype={line.prototype || 'lines'}
+          data-id={line.id}
+          data-selected={line.selected}
+          data-layer={layer?.id || ''}
+        >
+          {rendered}
+        </g>
+      );
+    }
+  }
+
+  // Fallback: простая отрисовка линии
   const vertex0 = vertices.get(line.vertices[0])!;
   const vertex1 = vertices.get(line.vertices[1])!;
+
+  if (!vertex0 || !vertex1) return null;
 
   let x1: number, y1: number, x2: number, y2: number;
 
@@ -56,8 +63,9 @@ const Line: React.FC<LineProps> = ({ line, vertices, holes }) => {
   const angle = (-asin((y1 - y2) / length)) * 180 / PI;
 
   // Create a component for holes
-  const holesComp = line.holes.map(holeID => {
+  const holesComp = line.holes && line.holes.map ? line.holes.map((holeID: string) => {
     const hole = holes.get(holeID)!;
+    if (!hole) return null;
     const startAt = length * hole.offset - hole.width / 2;
     return (
       <g key={holeID} transform={`translate(${startAt}, 0)`}>
@@ -66,10 +74,17 @@ const Line: React.FC<LineProps> = ({ line, vertices, holes }) => {
         <line x1="0" y1="0" x2={hole.width.toString()} y2="0" style={STYLE_HOLE_BASE} />
       </g>
     );
-  });
+  }) : null;
 
   return (
-    <g transform={`translate(${x1}, ${y1}) rotate(${angle}, 0, 0)`}>
+    <g
+      data-element-root
+      data-prototype={line.prototype || 'lines'}
+      data-id={line.id}
+      data-selected={line.selected}
+      data-layer={layer?.id || ''}
+      transform={`translate(${x1}, ${y1}) rotate(${angle}, 0, 0)`}
+    >
       <line x1="0" y1="0" x2={length} y2="0" style={line.selected ? STYLE_SELECTED : STYLE_BASE} />
       {holesComp}
     </g>

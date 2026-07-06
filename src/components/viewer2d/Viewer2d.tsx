@@ -254,7 +254,6 @@ const Viewer2D: React.FC<Props> = ({ state, width, height, Viewer2DActions, Line
 
       case constants.MODE_DRAWING_LINE:
         LinesActions.endDrawingLine(x, y, state.snapMask);
-        LinesActions.beginDrawingLine(layerID, x, y, state.snapMask);
         break;
 
       case constants.MODE_DRAWING_HOLE:

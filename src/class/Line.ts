@@ -1,4 +1,4 @@
-import { Map, List, fromJS } from 'immutable';
+import { Map, List, fromJS, Map as ImmutableMap } from 'immutable';
 import {
   Group,
   Layer,
@@ -170,18 +170,116 @@ class Line {
   }
 
   static selectToolDrawingLine(state: State, sceneComponentType: string): { updatedState: State } {
+    const s: any = state;
+    let snapElements = SnapSceneUtils.sceneSnapElements(s.scene, List(), s.snapMask);
+
+    state = state.merge({
+      mode: MODE_WAITING_DRAWING_LINE,
+      snapElements: snapElements as any,
+      drawingSupport: ImmutableMap({
+        type: sceneComponentType
+      })
+    });
+
     return { updatedState: state };
   }
 
   static beginDrawingLine(state: State, layerID: string, x: number, y: number): { updatedState: State } {
+    const s: any = state;
+    const type = s.drawingSupport.get('type');
+
+    // Создаем первую вершину
+    let { updatedState: stateV0, vertex: v0 } = Vertex.add(state, layerID, x, y, 'lines', 'pending');
+    state = stateV0;
+
+    // Создаем линию с одной вершиной (вторая будет добавлена при updateDrawingLine)
+    let lineID = IDBroker.acquireID();
+    let line = s.catalog.factoryElement(type, {
+      id: lineID,
+      name: NameGenerator.generateName('lines', s.catalog.getIn(['elements', type, 'info', 'title']) || type),
+      vertices: List([v0.id, '']),
+      type
+    });
+
+    state = state.setIn(['scene', 'layers', layerID, 'lines', lineID], line);
+
+    // Сохраняем информацию о рисовании
+    state = state.merge({
+      mode: MODE_DRAWING_LINE,
+      drawingSupport: ImmutableMap({
+        type,
+        layerID,
+        lineID,
+        startVertexID: v0.id,
+        startX: x,
+        startY: y
+      })
+    });
+
     return { updatedState: state };
   }
 
   static updateDrawingLine(state: State, x: number, y: number): { updatedState: State } {
+    const s: any = state;
+    const drawingSupport = s.drawingSupport;
+    const layerID = drawingSupport.get('layerID');
+    const lineID = drawingSupport.get('lineID');
+    const startVertexID = drawingSupport.get('startVertexID');
+
+    if (!lineID) return { updatedState: state };
+
+    // Проверяем, существует ли уже вторая вершина
+    const line = s.getIn(['scene', 'layers', layerID, 'lines', lineID]);
+    const existingVertexID = line.vertices.get(1);
+
+    if (existingVertexID) {
+      // Обновляем существующую вершину
+      state = state.setIn(['scene', 'layers', layerID, 'vertices', existingVertexID, 'x'], x);
+      state = state.setIn(['scene', 'layers', layerID, 'vertices', existingVertexID, 'y'], y);
+    } else {
+      // Создаем вторую вершину
+      let { updatedState: stateV1, vertex: v1 } = Vertex.add(state, layerID, x, y, 'lines', lineID);
+      state = stateV1;
+
+      // Обновляем линию с ссылкой на вторую вершину
+      state = state.setIn(['scene', 'layers', layerID, 'lines', lineID, 'vertices'], List([startVertexID, v1.id]));
+
+      // Обновляем первую вершину - добавляем ссылку на линию
+      state = Vertex.addElement(state, layerID, startVertexID, 'lines', lineID).updatedState;
+    }
+
     return { updatedState: state };
   }
 
   static endDrawingLine(state: State, x: number, y: number): { updatedState: State } {
+    const s: any = state;
+    const drawingSupport = s.drawingSupport;
+    const layerID = drawingSupport.get('layerID');
+    const lineID = drawingSupport.get('lineID');
+    const type = drawingSupport.get('type');
+
+    if (!lineID) return { updatedState: state };
+
+    const line = s.getIn(['scene', 'layers', layerID, 'lines', lineID]);
+    const secondVertexID = line.vertices.get(1);
+
+    if (!secondVertexID) {
+      // Если вторая вершина не была создана (клик без движения), удаляем линию
+      state = Line.remove(state, layerID, lineID).updatedState;
+    } else {
+      // Обновляем вторую вершину с правильными координатами
+      state = state.setIn(['scene', 'layers', layerID, 'vertices', secondVertexID, 'x'], x);
+      state = state.setIn(['scene', 'layers', layerID, 'vertices', secondVertexID, 'y'], y);
+    }
+
+    // Сбрасываем состояние рисования, но сохраняем тип инструмента
+    state = state.merge({
+      mode: MODE_WAITING_DRAWING_LINE,
+      drawingSupport: ImmutableMap({
+        type
+      })
+    });
+
     return { updatedState: state };
   }
 

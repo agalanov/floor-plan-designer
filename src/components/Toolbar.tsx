@@ -189,12 +189,31 @@ const TOOLS_BOTTOM: ToolItem[] = [
   { id: 'export', icon: Icons.export, title: 'Экспорт' },
 ];
 
-const Toolbar: React.FC<ToolbarProps> = ({ width, height, state, ...rest }) => {
+const Toolbar: React.FC<ToolbarProps> = ({ width, height, state, linesActions, projectActions, ...rest }) => {
   const mode = state?.get?.('mode');
 
   const handleToolClick = (tool: ToolItem) => {
     if (!tool.action) return;
-    console.log(`Tool selected: ${tool.id} (${tool.action})`);
+    
+    switch (tool.id) {
+      case 'select':
+        projectActions?.selectToolEdit?.();
+        break;
+      case 'pan':
+        // будет обрабатываться Viewer2d
+        break;
+      case 'line':
+        linesActions?.selectToolDrawingLine?.('line');
+        break;
+      case 'wall':
+        linesActions?.selectToolDrawingLine?.('wall');
+        break;
+      case 'rectangle':
+        linesActions?.selectToolDrawingLine?.('rectangle');
+        break;
+      default:
+        console.log(`Tool selected: ${tool.id} (${tool.action})`);
+    }
   };
 
   const renderTool = (tool: ToolItem) => {
