@@ -4,12 +4,20 @@ import Translator from '../translator/translator';
 
 const translator = new Translator();
 
+interface Catalog {
+  registerElement(element: any): void;
+}
+
+interface Textures {
+  [key: string]: any;
+}
+
 /**
  * Register all default catalog elements
- * @param {object} catalog - Catalog instance
- * @param {object} textures - Available textures
+ * @param catalog - Catalog instance
+ * @param textures - Available textures
  */
-export default function registerElements(catalog, textures = {}) {
+export default function registerElements(catalog: Catalog, textures: Textures = {}): void {
   // Register Wall element
   const wallElement = WallFactory('wall', {
     title: 'Стена',

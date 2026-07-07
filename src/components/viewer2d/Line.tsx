@@ -21,6 +21,11 @@ const Line: React.FC<LineProps> = ({ line, vertices, holes, layer, scene, catalo
   if (catalog && catalog.getElement && line.type && catalog.hasElement(line.type)) {
     const elementDef = catalog.getElement(line.type);
     if (elementDef.render2D) {
+      // Проверяем, что все вершины линии существуют
+      const vertexIds = line.vertices;
+      const allVerticesExist = vertexIds.every((id: string) => id && vertices.has(id));
+      if (!allVerticesExist) return null;
+
       // Создаем объект layer с vertices (Immutable Map) для render2D
       // render2D ожидает layer.vertices.get(id) — Immutable Map
       const layerForRender = { vertices, holes };
