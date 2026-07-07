@@ -1,34 +1,37 @@
 /*jshint esversion: 6 */
 import * as THREE from 'three';
 
-const EPSILON = 1e-5,
-    COPLANAR = 0,
-    FRONT = 1,
-    BACK = 2,
-    SPANNING = 3;
+const EPSILON = 1e-5;
+const COPLANAR = 0;
+const FRONT = 1;
+const BACK = 2;
+const SPANNING = 3;
 
 /**
  * Extract polygons from a BufferGeometry or Mesh for CSG operations.
- * @param {THREE.BufferGeometry|THREE.Mesh} geometry
- * @param {THREE.Matrix4} [matrix]
- * @returns {Polygon[]}
  */
-function geometryToPolygons(geometry, matrix) {
-  let posAttr, indexAttr, uvAttr, normalAttr;
-  let vertices, indices, uvs, normals;
+function geometryToPolygons(geometry: THREE.BufferGeometry | THREE.Mesh, matrix?: THREE.Matrix4): Polygon[] {
+  let posAttr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
+  let indexAttr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
+  let uvAttr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
+  let normalAttr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
+  let indices: THREE.TypedArray;
+  let uvsArray: THREE.TypedArray | null;
+  let normalsArray: THREE.TypedArray | null;
 
-  if (geometry.isMesh) {
-    matrix = matrix || geometry.matrix.clone();
-    geometry.updateMatrix();
-    geometry = geometry.geometry;
+  if ((geometry as THREE.Mesh).isMesh) {
+    const mesh = geometry as THREE.Mesh;
+    matrix = matrix || mesh.matrix.clone();
+    mesh.updateMatrix();
+    geometry = mesh.geometry;
   }
 
   matrix = matrix || new THREE.Matrix4();
 
-  posAttr = geometry.attributes.position;
-  indexAttr = geometry.index;
-  uvAttr = geometry.attributes.uv;
-  normalAttr = geometry.attributes.normal;
+  posAttr = (geometry as THREE.BufferGeometry).attributes.position;
+  indexAttr = (geometry as THREE.BufferGeometry).index;
+  uvAttr = (geometry as THREE.BufferGeometry).attributes.uv;
+  normalAttr = (geometry as THREE.BufferGeometry).attributes.normal;
 
   if (!posAttr) return [];
 
@@ -43,10 +46,10 @@ function geometryToPolygons(geometry, matrix) {
   }
 
   const pos = posAttr.array;
-  const uvsArray = uvAttr ? uvAttr.array : null;
-  const normalsArray = normalAttr ? normalAttr.array : null;
+  uvsArray = uvAttr ? uvAttr.array : null;
+  normalsArray = normalAttr ? normalAttr.array : null;
 
-  const polygons = [];
+  const polygons: Polygon[] = [];
 
   for (let i = 0; i < indices.length; i += 3) {
     const a = indices[i];
@@ -61,14 +64,18 @@ function geometryToPolygons(geometry, matrix) {
     pB.applyMatrix4(matrix);
     pC.applyMatrix4(matrix);
 
-    let uvA = null, uvB = null, uvC = null;
+    let uvA: THREE.Vector2 | null = null;
+    let uvB: THREE.Vector2 | null = null;
+    let uvC: THREE.Vector2 | null = null;
     if (uvsArray) {
       uvA = new THREE.Vector2(uvsArray[a * 2], uvsArray[a * 2 + 1]);
       uvB = new THREE.Vector2(uvsArray[b * 2], uvsArray[b * 2 + 1]);
       uvC = new THREE.Vector2(uvsArray[c * 2], uvsArray[c * 2 + 1]);
     }
 
-    let nA = null, nB = null, nC = null;
+    let nA: THREE.Vector3 | null = null;
+    let nB: THREE.Vector3 | null = null;
+    let nC: THREE.Vector3 | null = null;
     if (normalsArray) {
       nA = new THREE.Vector3(normalsArray[a * 3], normalsArray[a * 3 + 1], normalsArray[a * 3 + 2]);
       nB = new THREE.Vector3(normalsArray[b * 3], normalsArray[b * 3 + 1], normalsArray[b * 3 + 2]);
@@ -90,17 +97,14 @@ function geometryToPolygons(geometry, matrix) {
 
 /**
  * Convert CSG polygons back to a BufferGeometry.
- * @param {Polygon[]} polygons
- * @param {THREE.Matrix4} matrix - inverse matrix to transform back
- * @returns {THREE.BufferGeometry}
  */
-function polygonsToGeometry(polygons, matrix) {
-  const positions = [];
-  const uvs = [];
-  const normals = [];
-  const indices = [];
+function polygonsToGeometry(polygons: Polygon[], matrix: THREE.Matrix4): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
   let vertexIndex = 0;
-  const vertDict = {};
+  const vertDict: Record<string, number> = {};
 
   for (let i = 0; i < polygons.length; i++) {
     const polygon = polygons[i];
@@ -150,14 +154,20 @@ function polygonsToGeometry(polygons, matrix) {
 }
 
 export default class ThreeBSP {
-  constructor(geometry) {
+  Polygon: typeof Polygon;
+  Vertex: typeof Vertex;
+  Node: typeof Node;
+  matrix: THREE.Matrix4;
+  tree: Node;
+
+  constructor(geometry: THREE.BufferGeometry | THREE.Mesh | Node) {
     this.Polygon = Polygon;
     this.Vertex = Vertex;
     this.Node = Node;
 
-    if (geometry instanceof THREE.BufferGeometry || geometry.isBufferGeometry) {
+    if ((geometry as any).isBufferGeometry || geometry instanceof THREE.BufferGeometry) {
       this.matrix = new THREE.Matrix4();
-      const polygons = geometryToPolygons(geometry, this.matrix);
+      const polygons = geometryToPolygons(geometry as THREE.BufferGeometry, this.matrix);
       this.tree = new Node(polygons);
     } else if (geometry instanceof THREE.Mesh) {
       geometry.updateMatrix();
@@ -167,13 +177,13 @@ export default class ThreeBSP {
     } else if (geometry instanceof Node) {
       this.tree = geometry;
       this.matrix = new THREE.Matrix4();
-      return this;
+      return;
     } else {
       throw new Error('ThreeBSP: Given geometry is unsupported');
     }
   }
 
-  subtract(other_tree) {
+  subtract(other_tree: ThreeBSP): ThreeBSP {
     var a = this.tree.clone(),
         b = other_tree.tree.clone();
 
@@ -185,12 +195,12 @@ export default class ThreeBSP {
     b.invert();
     a.build(b.allPolygons());
     a.invert();
-    a = new ThreeBSP(a);
-    a.matrix = this.matrix;
-    return a;
+    const result = new ThreeBSP(a);
+    result.matrix = this.matrix;
+    return result;
   }
 
-  union(other_tree) {
+  union(other_tree: ThreeBSP): ThreeBSP {
     var a = this.tree.clone(),
         b = other_tree.tree.clone();
 
@@ -200,12 +210,12 @@ export default class ThreeBSP {
     b.clipTo(a);
     b.invert();
     a.build(b.allPolygons());
-    a = new ThreeBSP(a);
-    a.matrix = this.matrix;
-    return a;
+    const result = new ThreeBSP(a);
+    result.matrix = this.matrix;
+    return result;
   }
 
-  intersect(other_tree) {
+  intersect(other_tree: ThreeBSP): ThreeBSP {
     var a = this.tree.clone(),
         b = other_tree.tree.clone();
 
@@ -216,21 +226,21 @@ export default class ThreeBSP {
     b.clipTo(a);
     a.build(b.allPolygons());
     a.invert();
-    a = new ThreeBSP(a);
-    a.matrix = this.matrix;
-    return a;
+    const result = new ThreeBSP(a);
+    result.matrix = this.matrix;
+    return result;
   }
 
-  toGeometry() {
-    var matrix = new THREE.Matrix4().getInverse(this.matrix),
-        polygons = this.tree.allPolygons();
+  toGeometry(): THREE.BufferGeometry {
+    var matrix = new THREE.Matrix4().copy(this.matrix).invert();
+    var polygons = this.tree.allPolygons();
 
     return polygonsToGeometry(polygons, matrix);
   }
 
-  toMesh(material) {
-    var geometry = this.toGeometry(),
-        mesh = new THREE.Mesh(geometry, material);
+  toMesh(material: THREE.Material): THREE.Mesh {
+    var geometry = this.toGeometry();
+    var mesh = new THREE.Mesh(geometry, material);
 
     mesh.position.setFromMatrixPosition(this.matrix);
     mesh.rotation.setFromRotationMatrix(this.matrix);
@@ -240,7 +250,11 @@ export default class ThreeBSP {
 }
 
 class Polygon {
-  constructor(vertices, normal, w) {
+  vertices: Vertex[];
+  normal: THREE.Vector3;
+  w: number;
+
+  constructor(vertices?: Vertex[]) {
     if (!(vertices instanceof Array)) {
       vertices = [];
     }
@@ -249,27 +263,32 @@ class Polygon {
     if (vertices.length > 0) {
       this.calculateProperties();
     } else {
-      this.normal = this.w = undefined;
+      this.normal = undefined as unknown as THREE.Vector3;
+      this.w = undefined as unknown as number;
     }
   }
 
-  calculateProperties() {
-    var a = this.vertices[0],
-        b = this.vertices[1],
-        c = this.vertices[2];
+  calculateProperties(): this {
+    var a = this.vertices[0];
+    var b = this.vertices[1];
+    var c = this.vertices[2];
 
-    this.normal = b.clone().subtract(a).cross(
-      c.clone().subtract(a)
+    const vA = new THREE.Vector3(a.x, a.y, a.z);
+    const vB = new THREE.Vector3(b.x, b.y, b.z);
+    const vC = new THREE.Vector3(c.x, c.y, c.z);
+
+    this.normal = vB.clone().sub(vA).cross(
+      vC.clone().sub(vA)
     ).normalize();
 
-    this.w = this.normal.clone().dot(a);
+    this.w = this.normal.clone().dot(vA);
 
     return this;
   }
 
-  clone() {
-    var i, vertice_count,
-        polygon = new Polygon();
+  clone(): Polygon {
+    var i: number, vertice_count: number;
+    var polygon = new Polygon();
 
     for (i = 0, vertice_count = this.vertices.length; i < vertice_count; i++) {
       polygon.vertices.push(this.vertices[i].clone());
@@ -279,8 +298,9 @@ class Polygon {
     return polygon;
   }
 
-  flip() {
-    var i, vertices = [];
+  flip(): this {
+    var i: number;
+    var vertices: Vertex[] = [];
 
     this.normal.multiplyScalar(-1);
     this.w *= -1;
@@ -293,8 +313,9 @@ class Polygon {
     return this;
   }
 
-  classifyVertex(vertex) {
-    var side_value = this.normal.dot(vertex) - this.w;
+  classifyVertex(vertex: Vertex): number {
+    const v = new THREE.Vector3(vertex.x, vertex.y, vertex.z);
+    var side_value = this.normal.dot(v) - this.w;
 
     if (side_value < -EPSILON) {
       return BACK;
@@ -305,11 +326,11 @@ class Polygon {
     }
   }
 
-  classifySide(polygon) {
-    var i, vertex, classification,
-        num_positive = 0,
-        num_negative = 0,
-        vertice_count = polygon.vertices.length;
+  classifySide(polygon: Polygon): number {
+    var i: number, vertex: Vertex, classification: number;
+    var num_positive = 0;
+    var num_negative = 0;
+    var vertice_count = polygon.vertices.length;
 
     for (i = 0; i < vertice_count; i++) {
       vertex = polygon.vertices[i];
@@ -332,7 +353,7 @@ class Polygon {
     }
   }
 
-  splitPolygon(polygon, coplanar_front, coplanar_back, front, back) {
+  splitPolygon(polygon: Polygon, coplanar_front: Polygon[], coplanar_back: Polygon[], front: Polygon[], back: Polygon[]): void {
     var classification = this.classifySide(polygon);
 
     if (classification === COPLANAR) {
@@ -349,11 +370,11 @@ class Polygon {
 
     } else {
 
-      var vertice_count,
-          i, j, ti, tj, vi, vj,
-          t, v,
-          f = [],
-          b = [];
+      var vertice_count: number;
+      var i: number, j: number, ti: number, tj: number, vi: Vertex, vj: Vertex;
+      var t: number, v: Vertex;
+      var f: Vertex[] = [];
+      var b: Vertex[] = [];
 
       for (i = 0, vertice_count = polygon.vertices.length; i < vertice_count; i++) {
 
@@ -366,7 +387,9 @@ class Polygon {
         if (ti != BACK) f.push(vi);
         if (ti != FRONT) b.push(vi);
         if ((ti | tj) === SPANNING) {
-          t = (this.w - this.normal.dot(vi)) / this.normal.dot(vj.clone().subtract(vi));
+          const viVec = new THREE.Vector3(vi.x, vi.y, vi.z);
+          const vjVec = new THREE.Vector3(vj.x, vj.y, vj.z);
+          t = (this.w - this.normal.dot(viVec)) / this.normal.dot(vjVec.clone().sub(viVec));
           v = vi.interpolate(vj, t);
           f.push(v);
           b.push(v);
@@ -381,7 +404,13 @@ class Polygon {
 }
 
 class Vertex {
-  constructor(x, y, z, normal, uv) {
+  x: number;
+  y: number;
+  z: number;
+  normal: THREE.Vector3;
+  uv: THREE.Vector2;
+
+  constructor(x: number, y: number, z: number, normal?: THREE.Vector3 | null, uv?: THREE.Vector2 | null) {
     this.x = x;
     this.y = y;
     this.z = z;
@@ -389,35 +418,35 @@ class Vertex {
     this.uv = uv || new THREE.Vector2();
   }
 
-  clone() {
+  clone(): Vertex {
     return new Vertex(this.x, this.y, this.z, this.normal.clone(), this.uv.clone());
   }
 
-  add(vertex) {
+  add(vertex: Vertex): this {
     this.x += vertex.x;
     this.y += vertex.y;
     this.z += vertex.z;
     return this;
   }
 
-  subtract(vertex) {
+  subtract(vertex: Vertex): this {
     this.x -= vertex.x;
     this.y -= vertex.y;
     this.z -= vertex.z;
     return this;
   }
 
-  multiplyScalar(scalar) {
+  multiplyScalar(scalar: number): this {
     this.x *= scalar;
     this.y *= scalar;
     this.z *= scalar;
     return this;
   }
 
-  cross(vertex) {
-    var x = this.x,
-        y = this.y,
-        z = this.z;
+  cross(vertex: Vertex): this {
+    var x = this.x;
+    var y = this.y;
+    var z = this.z;
 
     this.x = y * vertex.z - z * vertex.y;
     this.y = z * vertex.x - x * vertex.z;
@@ -426,7 +455,7 @@ class Vertex {
     return this;
   }
 
-  normalize() {
+  normalize(): this {
     var length = Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
 
     this.x /= length;
@@ -436,11 +465,11 @@ class Vertex {
     return this;
   }
 
-  dot(vertex) {
+  dot(vertex: Vertex): number {
     return this.x * vertex.x + this.y * vertex.y + this.z * vertex.z;
   }
 
-  lerp(a, t) {
+  lerp(a: Vertex, t: number): this {
     this.add(
       a.clone().subtract(this).multiplyScalar(t)
     );
@@ -456,11 +485,11 @@ class Vertex {
     return this;
   }
 
-  interpolate(other, t) {
+  interpolate(other: Vertex, t: number): Vertex {
     return this.clone().lerp(other, t);
   }
 
-  applyMatrix4(m) {
+  applyMatrix4(m: THREE.Matrix4): this {
 
     // input: THREE.Matrix4 affine matrix
 
@@ -478,10 +507,15 @@ class Vertex {
 }
 
 class Node {
-  constructor(polygons) {
-    var i, polygon_count,
-        front = [],
-        back = [];
+  polygons: Polygon[];
+  front: Node | undefined;
+  back: Node | undefined;
+  divider: Polygon;
+
+  constructor(polygons?: Polygon[]) {
+    var i: number, polygon_count: number;
+    var front: Polygon[] = [];
+    var back: Polygon[] = [];
 
     this.polygons = [];
     this.front = this.back = undefined;
@@ -503,8 +537,8 @@ class Node {
     }
   }
 
-  isConvex(polygons) {
-    var i, j;
+  isConvex(polygons: Polygon[]): boolean {
+    var i: number, j: number;
     for (i = 0; i < polygons.length; i++) {
       for (j = 0; j < polygons.length; j++) {
         if (i !== j && polygons[i].classifySide(polygons[j]) !== BACK) {
@@ -515,10 +549,10 @@ class Node {
     return true;
   }
 
-  build(polygons) {
-    var i, polygon_count,
-        front = [],
-        back = [];
+  build(polygons: Polygon[]): void {
+    var i: number, polygon_count: number;
+    var front: Polygon[] = [];
+    var back: Polygon[] = [];
 
     if (!this.divider) {
       this.divider = polygons[0].clone();
@@ -539,18 +573,18 @@ class Node {
     }
   }
 
-  allPolygons() {
+  allPolygons(): Polygon[] {
     var polygons = this.polygons.slice();
     if (this.front) polygons = polygons.concat(this.front.allPolygons());
     if (this.back) polygons = polygons.concat(this.back.allPolygons());
     return polygons;
   }
 
-  clone() {
+  clone(): Node {
     var node = new Node();
 
     node.divider = this.divider.clone();
-    node.polygons = this.polygons.map(function(polygon) {
+    node.polygons = this.polygons.map(function(polygon: Polygon) {
       return polygon.clone();
     });
     node.front = this.front && this.front.clone();
@@ -559,8 +593,9 @@ class Node {
     return node;
   }
 
-  invert() {
-    var i, polygon_count, temp;
+  invert(): this {
+    var i: number, polygon_count: number;
+    var temp: Node | undefined;
 
     for (i = 0, polygon_count = this.polygons.length; i < polygon_count; i++) {
       this.polygons[i].flip();
@@ -577,9 +612,9 @@ class Node {
     return this;
   }
 
-  clipPolygons(polygons) {
-    var i, polygon_count,
-        front, back;
+  clipPolygons(polygons: Polygon[]): Polygon[] {
+    var i: number, polygon_count: number;
+    var front: Polygon[], back: Polygon[];
 
     if (!this.divider) return polygons.slice();
 
@@ -597,11 +632,11 @@ class Node {
     return front.concat(back);
   }
 
-  clipTo(node) {
+  clipTo(node: Node): void {
     this.polygons = node.clipPolygons(this.polygons);
     if (this.front) this.front.clipTo(node);
     if (this.back) this.back.clipTo(node);
   }
 }
 
-window.ThreeBSP = ThreeBSP;
+(window as any).ThreeBSP = ThreeBSP;

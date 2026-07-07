@@ -10,7 +10,7 @@ import {
   Material
 } from 'three';
 
-import ThreeBSP from '../../utils/threeCSG.es6';
+import ThreeBSP from '../../utils/threeCSG';
 import { verticesDistance } from '../../utils/Geometry';
 import * as SharedStyle from '../../shared-style';
 import { IElement, ITexture, Vertex } from '../../models';

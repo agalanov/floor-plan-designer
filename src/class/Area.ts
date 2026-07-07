@@ -40,7 +40,7 @@ class Area {
 
       area = catalog.factoryElement(type, {
         id: areaID,
-        name: NameGenerator.generateName('areas', catalog.getIn(['elements', type, 'info', 'title'])),
+        name: NameGenerator.generateName('areas', catalog.getIn(['elements', type, 'info', 'title']) as string),
         type,
         prototype: 'areas',
         vertices

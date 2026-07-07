@@ -24,7 +24,7 @@ interface PointSnapProps {
   related: List<any>;  // You can specify more specific type instead of 'any'
 }
 
-class PointSnap extends Record<PointSnapProps>({
+export class PointSnap extends Record<PointSnapProps>({
   type: 'point',
   x: -1,
   y: -1,
@@ -55,7 +55,7 @@ interface LineSnapProps {
   related: List<any>; // You can specify more specific type instead of 'any'
 }
 
-class LineSnap extends Record<LineSnapProps>({
+export class LineSnap extends Record<LineSnapProps>({
   type: 'line',
   a: -1,
   b: -1,
@@ -87,7 +87,7 @@ interface LineSegmentSnapProps {
   related: List<any>; // You can specify more specific type instead of 'any'
 }
 
-class LineSegmentSnap extends Record<LineSegmentSnapProps>({
+export class LineSegmentSnap extends Record<LineSegmentSnapProps>({
   type: 'line-segment',
   x1: -1,
   y1: -1,
@@ -118,7 +118,7 @@ interface GridSnapProps {
   related: List<any>; // You can specify more specific type instead of 'any'
 }
 
-class GridSnap extends Record<GridSnapProps>({
+export class GridSnap extends Record<GridSnapProps>({
   type: 'grid',
   x: -1,
   y: -1,
